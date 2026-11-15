@@ -12167,7 +12167,7 @@
 	)
 	(text "SW1: any 2.54 mm pitch slide switch,\nor solder a wire link 1-2."
 		(exclude_from_sim no)
-		(at 91.44 223.52 0)
+		(at 87.63 228.6 0)
 		(effects
 			(font
 				(size 1 1)
@@ -32294,7 +32294,7 @@
 			)
 		)
 		(property "Value" "PWR green"
-			(at 78.74 240.03 0)
+			(at 78.994 241.808 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects

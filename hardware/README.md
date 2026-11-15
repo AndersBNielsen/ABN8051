@@ -1,8 +1,8 @@
-# ABN8051 hardware (rev 0.2, unrouted)
+# ABN8051 hardware (pre-production layout)
 
-KiCad 10 project for the DOS/51 board described in [`../emulator/docs/HARDWARE.md`](../emulator/docs/HARDWARE.md): schematic, 100 × 89 mm floor plan and silkscreen. **No tracks are routed** and nothing here has been built or bench-tested.
+KiCad 10 project for the DOS/51 board described in [`../emulator/docs/HARDWARE.md`](../emulator/docs/HARDWARE.md): schematic and routed 100 × 89 mm PCB. The 15 November layout has top/bottom GND planes, stitching and underside pin legends. DRC, ERC and schematic parity pass; nothing here has been built or bench-tested. See the [production preparation report](production-review-20261115/REPORT.md) for exact checks and remaining release gates.
 
-![Floor plan](ABN8051-floorplan.png)
+![Current top layout](production-review-20261115/top.png)
 
 ## What is on the board
 
