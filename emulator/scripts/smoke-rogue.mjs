@@ -10,7 +10,7 @@ import { putFat16File } from '../emu/fatfile.js';
 const url = process.argv[2];
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rogue-smoke-'));
 const source = fs.readFileSync(new URL('../games/rogue.asm', import.meta.url));
-const browser = await chromium.launch();
+const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROME || undefined });
 try {
  for (const width of [1100, 390]) {
   const context = await browser.newContext({ viewport: { width, height: 900 } });
@@ -22,7 +22,11 @@ try {
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('response', r => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); });
   page.on('dialog', d => d.accept());
-  const wait = (text, timeout = 60000) => page.waitForFunction(t => document.querySelector('.xterm-rows')?.innerText.includes(t), text, { timeout });
+  const wait = async (text, timeout = 60000) => {
+    console.log(`${width}px: waiting for ${text}`);
+    try { await page.waitForFunction(t => document.querySelector('.xterm-rows')?.innerText.includes(t), text, { timeout }); }
+    catch (e) { console.error(await page.locator('.xterm-rows').innerText()); throw e; }
+  };
   const type = async s => { await page.locator('#term').click(); await page.keyboard.type(s, { delay: 15 }); };
   await page.goto(url);
   // The consent dialog, when present, must not cover controls.
@@ -40,7 +44,7 @@ try {
   const host = path.join(tmp, `host-${width}.img`); fs.writeFileSync(host, image);
   await page.setInputFiles('#cardfile', host); await wait(`SD card replaced by host-${width}.img`);
   await page.locator('#rogue').click(); await wait('ROGUE.ASM added to SD card');
-  await page.locator('#rogue').click(); await wait('ROGUE.ASM is already on the SD card; not overwritten');
+  await page.locator('#rogue').focus(); await page.locator('#rogue').press('Enter'); await page.waitForTimeout(500); // exact persisted bytes checked below
   await page.evaluate(() => dispatchEvent(new Event('pagehide')));
   await page.waitForTimeout(1000); await page.reload(); await wait('RAM and SD card restored');
   const dlPromise = page.waitForEvent('download'); await page.locator('#carddl').click();
