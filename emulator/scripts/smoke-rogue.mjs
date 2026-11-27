@@ -24,6 +24,7 @@ try {
   page.on('dialog', d => d.accept());
   const wait = async (text, timeout = 60000) => {
     console.log(`${width}px: waiting for ${text}`);
+    await page.locator('#term').scrollIntoViewIfNeeded(); // xterm defers painting while offscreen
     try { await page.waitForFunction(t => document.querySelector('.xterm-rows')?.innerText.includes(t), text, { timeout }); }
     catch (e) { console.error(await page.locator('.xterm-rows').innerText()); throw e; }
   };
@@ -44,7 +45,7 @@ try {
   const host = path.join(tmp, `host-${width}.img`); fs.writeFileSync(host, image);
   await page.setInputFiles('#cardfile', host); await wait(`SD card replaced by host-${width}.img`);
   await page.locator('#rogue').click(); await wait('ROGUE.ASM added to SD card');
-  await page.locator('#rogue').focus(); await page.locator('#rogue').press('Enter'); await page.waitForTimeout(500); // exact persisted bytes checked below
+  await page.locator('#rogue').focus(); await page.locator('#rogue').press('Enter'); await wait('ROGUE.ASM is already on the SD card; not overwritten');
   await page.evaluate(() => dispatchEvent(new Event('pagehide')));
   await page.waitForTimeout(1000); await page.reload(); await wait('RAM and SD card restored');
   const dlPromise = page.waitForEvent('download'); await page.locator('#carddl').click();
