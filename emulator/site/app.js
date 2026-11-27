@@ -30,6 +30,10 @@ const dropBlocksSource = new Uint8Array(await fetch('dropblk.asm').then((r) => {
   if (!r.ok) throw new Error(`DropBlocks source fetch failed: ${r.status}`);
   return r.arrayBuffer();
 }));
+const rogueSource = new Uint8Array(await fetch('rogue.asm').then((r) => {
+  if (!r.ok) throw new Error(`Robo-Rogue source fetch failed: ${r.status}`);
+  return r.arrayBuffer();
+}));
 // The field manual is fetched once; installing never replaces a visitor's files.
 const guideManifest = await fetch('guide/manifest.json?v=20261114mem').then(r => {
   if (!r.ok) throw new Error(`Guide manifest fetch failed: ${r.status}`);
@@ -124,6 +128,7 @@ async function loadCard() {
   }
   const image = formatCard(CARD_MB << 20);
   putFat16File(image, 'DROPBLK.ASM', dropBlocksSource);
+  putFat16File(image, 'ROGUE.ASM', rogueSource);
   for (const file of guideFiles) putFat16File(image, file.name, file.data);
   insertCard(image);
   return false;
@@ -201,6 +206,16 @@ $('dropblocks').onclick = () => {
     term.write(added ? '\r\n[DROPBLK.ASM added to SD card; type sdget dropblk.asm]\r\n' :
       '\r\n[DROPBLK.ASM is already on the SD card; not overwritten]\r\n');
   } catch (e) { alert(`${e.message}. Download dropblk.asm and use Upload file… to copy it to the RAM disk.`); }
+  term.focus();
+};
+
+// Add Robo-Rogue without replacing the visitor's card or an existing source file.
+$('rogue').onclick = () => {
+  try {
+    const added = putFat16File(card.image, 'ROGUE.ASM', rogueSource, card.onWrite);
+    term.write(added ? '\r\n[ROGUE.ASM added to SD card; type sdget rogue.asm]\r\n' :
+      '\r\n[ROGUE.ASM is already on the SD card; not overwritten]\r\n');
+  } catch (e) { alert(`${e.message}. Download rogue.asm and use Upload file… to copy it to the RAM disk.`); }
   term.focus();
 };
 

@@ -75,6 +75,19 @@ The source also works on a real DOS/51 board: copy it to a FAT16 card, or upload
 
 Controls: arrows or A/D for left/right, W/Up rotate, S/Down soft drop, Space hard drop, P pause, Q or Esc quit. H/J/K/L also work as movement alternatives. Pieces use coloured `[]` blocks; gravity accelerates with level, and score/lines/next piece are shown alongside the board.
 
+### Robo-Rogue (separate SD-card game)
+
+[`games/rogue.asm`](games/rogue.asm) is Adnan Saad's Robo-Rogue dungeon crawler, supplied unchanged. New browser SD cards include it; existing FAT16 cards can use **Add Robo-Rogue**, which preserves other files and never overwrites an existing `rogue.asm`. It is not stored in the ROM. Run:
+
+```text
+sdget rogue.asm
+asm -n -r rogue.asm
+```
+
+The `-n` option runs without saving a binary: on a fresh RAM disk the source fits alongside the bundled examples, but there is not enough space for the extra 4206-byte binary.
+
+Arrows, hjklyubn or WASD move; bump CPUs to fight, `>` uses the lift, `q` uses SRAM, `.` waits, `S` searches and `Q` or Esc quits. Download the source from the SD-card panel for another card or a real board.
+
 ## Program ABI and memory
 
 A user program starts at 8000h and can end with `RET` or `LJMP 7F00h` (`EXIT`). `run FILE.bin` copies the file to 8000h before starting it. The ROM forwards hardware interrupt vectors to 8003h (INT0), 800Bh (Timer 0), 8013h (INT1), and 801Bh (Timer 1); put jumps there if the program uses them. Keep Timer 1 configured for the serial baud clock and leave serial interrupts enabled for console I/O. User internal RAM is 08h–2Fh; DOS keeps 30h–3Ah and uses the stack above 3Ah. Programs may use upper XDATA beyond their code, but should avoid overwriting live instructions.

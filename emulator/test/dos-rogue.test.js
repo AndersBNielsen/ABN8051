@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { createHarness } from '../emu/harness.js';
+import { formatCard } from '../emu/fatfmt.js';
+import { putFat16File } from '../emu/fatfile.js';
+import { SDCard } from '../emu/sdcard.js';
+import { ROM_PATH, PROMPT, SEC, cmd } from './dos-helpers.js';
+
+const source = new Uint8Array(fs.readFileSync(new URL('../games/rogue.asm', import.meta.url)));
+test('Robo-Rogue: SD import, assemble, title, start, quit; preserve existing card files', () => {
+  const image = formatCard(16 << 20);
+  putFat16File(image, 'MYWORK.TXT', new TextEncoder().encode('keep me\n'));
+  assert.equal(putFat16File(image, 'ROGUE.ASM', source), true);
+  const before = image.slice();
+  assert.equal(putFat16File(image, 'ROGUE.ASM', new Uint8Array([0])), false);
+  assert.deepEqual(image, before);
+  const h = createHarness({ romPath: ROM_PATH, seed: 1 });
+  new SDCard({ image }).attach(h.board);
+  h.waitFor(PROMPT, { timeoutCycles: 5 * SEC });
+  assert.match(cmd(h, 'sdls'), /rogue\.asm +14063/);
+  assert.equal(cmd(h, 'sdget rogue.asm', { timeout: 90 }), '');
+  assert.equal(cmd(h, 'cat rogue.asm'), Buffer.from(source).toString('latin1'));
+  assert.match(cmd(h, 'asm -n rogue.asm', { timeout: 180 }), /0 error\(s\)/);
+  h.send('run\r');
+  h.waitFor('Press a key to start.', { timeoutCycles: 10 * SEC });
+  h.send('g'); h.runMs(1000);
+  h.send('Q'); h.waitFor(PROMPT, { timeoutCycles: 10 * SEC });
+  assert.equal(cmd(h, 'sdget mywork.txt'), '');
+  assert.equal(cmd(h, 'cat mywork.txt'), 'keep me\n');
+});
