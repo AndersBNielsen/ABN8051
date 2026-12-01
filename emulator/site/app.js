@@ -135,6 +135,21 @@ async function loadCard() {
 }
 const cardRestored = await loadCard();
 
+// Bundled games added after a visitor's card was created are copied onto that
+// card once, so "Download card" includes them too. Existing files are never
+// overwritten, and a game the visitor later deletes is not put back.
+// (DropBlocks predates persistent cards' common use, so only later additions are listed.)
+const BUNDLED = [['ROGUE.ASM', rogueSource]];
+const bundledKey = (name) => `dos51.bundled.${name}`;
+const bundledAdded = [];
+for (const [name, data] of BUNDLED) {
+  try {
+    if (localStorage.getItem(bundledKey(name))) continue;
+    if (cardRestored && putFat16File(card.image, name, data, card.onWrite)) bundledAdded.push(name);
+    localStorage.setItem(bundledKey(name), '1');
+  } catch { /* storage unavailable, or a full/non-FAT16 card: the Add buttons remain */ }
+}
+
 let out = [];
 board.onTx = (b) => out.push(b);
 const flush = () => {
@@ -285,4 +300,5 @@ setInterval(() => {
 }, 1000);
 
 if (restored) term.write(`\x1b[2m[RAM ${cardRestored ? 'and SD card ' : ''}restored from this browser – press Enter]\x1b[0m\r\n`);
+if (bundledAdded.length) term.write(`\x1b[2m[${bundledAdded.join(', ')} added to your SD card; type sdget ${bundledAdded[0].toLowerCase()}]\x1b[0m\r\n`);
 term.focus();
