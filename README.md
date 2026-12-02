@@ -16,6 +16,14 @@ New to 8051 assembly? Start with [The Ultimate 8051 Assembly Guide](https://www.
 
 The complete DOS, SDCC firmware source, seven assembly examples, command-line 8051 emulator, browser interface and tests live in [emulator/](emulator/README.md). The hardware wiring and address decoding are documented in [emulator/docs/HARDWARE.md](emulator/docs/HARDWARE.md). [Try DOS/51 in your browser](https://www.imania.dk/dos51/).
 
+<p>
+  <img src="images/dos51-dropblocks.png" alt="DropBlocks running on DOS/51" width="32%">
+  <img src="images/dos51-robo-rogue.png" alt="Robo-Rogue title screen on DOS/51" width="32%">
+  <img src="images/dos51-nano.png" alt="Editing blink.asm in the DOS/51 nano-style editor" width="32%">
+</p>
+
+DropBlocks, Robo-Rogue (by SudoNet) and the nano-style editor with `blink.asm`, captured in the [browser emulator](https://www.imania.dk/dos51/), which runs the same ROM as the board.
+
 From `emulator/`, run `make -C firmware` to rebuild the 32 KiB ROM, `npm test` to run the suite, or `node bin/dos51.js` for a local serial console. See the emulator README for prerequisites and usage.
 
 ## Getting a PCB
