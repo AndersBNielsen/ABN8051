@@ -8,7 +8,7 @@ An 80C31 computer design and DOS/51 software project. The memory map uses a 32 K
 
 Kits and boards are available at [iMania](https://www.imania.dk/index.php?cPath=204&sort=5a&language=en):
 
-- [Complete Kit](https://www.imania.dk/samlesaet-hobbyelektronik-og-ic-er-abn8051-dos51-8051-sbc-complete-kit.htm?language=en): the semi-assembled board plus all the chips and parts, with the ROM pre-programmed with DOS/51.
+- [Complete Kit](https://www.imania.dk/samlesaet-hobbyelektronik-og-ic-er-abn8051-dos51-8051-sbc-complete-kit.htm?language=en): the semi-assembled board plus all the chips and parts, with the ROM pre-programmed with DOS/51. Pin headers are not included.
 - [Semi-assembled board](https://www.imania.dk/samlesaet-hobbyelektronik-og-ic-er-abn8051-dos51-8051-sbc-semi-assembled-pcb.htm?language=en): most SMD parts and all IC sockets fitted. One click on the product page adds the chips and parts I stock.
 - [Bare PCB](https://www.imania.dk/samlesaet-hobbyelektronik-og-ic-er-abn8051-dos51-8051-sbc-pcb-only.htm?language=en): one click on the product page adds all the chips and parts I stock, and the page lists the rest.
 
