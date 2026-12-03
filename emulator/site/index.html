@@ -25,7 +25,7 @@
     <h1>DOS/51 <b>1.0</b></h1>
     <p>Real ROM. Serial terminal. RAM disk, assembler and SD card. Entirely in your browser.</p>
   </div>
-  <a class="shop" href="/retro-emulators/?language=en">All retro emulators ↗</a>
+  <nav class="top-links" aria-label="ABN8051 and more emulators"><a class="shop build-link" href="/samlesaet-hobbyelektronik-og-ic-er-abn8051-dos51-8051-sbc-complete-kit.htm?language=en">Build this computer ↗</a><a class="shop" href="/retro-emulators/?language=en">All retro emulators ↗</a></nav>
 </header>
 <main>
   <section class="console" aria-label="DOS/51 serial terminal">
@@ -79,6 +79,13 @@
       <input id="cardfile" type="file" accept=".img,.bin,.ima,application/octet-stream" hidden>
       <small>Your card includes <code>dropblk.asm</code> and <code>rogue.asm</code>; cards made before Robo-Rogue get it once on your next visit, and your own files are never overwritten. The Add buttons restore a deleted copy (FAT16). Download <a href="dropblk.asm" download>DropBlocks source</a> or <a href="rogue.asm" download>Robo-Rogue source</a> for other cards or a real board. Insert card… accepts FAT16/FAT32 images up to 256 MB.</small>
     </section>
+    <section class="panel build" id="build">
+      <h2>Build this computer</h2>
+      <p>This emulator runs the same DOS/51 ROM as the real ABN8051 board. The <a href="/samlesaet-hobbyelektronik-og-ic-er-abn8051-dos51-8051-sbc-complete-kit.htm?language=en">ABN8051 Complete Kit</a> has everything to build one: the PCB with the SMD parts and IC sockets already fitted, the six chips (the ROM comes with DOS/51 programmed), both crystals and the remaining parts.</p>
+      <p><b>What assembly involves:</b> for a first boot over USB-C you solder just the through-hole slide switch and two crystals, then plug in the chips. Finishing the board adds the buttons, the 3.3 V regulator, the microSD holder and one fine-pitch TSSOP-14 chip (a spare is included). Pin headers, a microSD card and a USB-C cable are not included.</p>
+      <a class="build-cta" href="/samlesaet-hobbyelektronik-og-ic-er-abn8051-dos51-8051-sbc-complete-kit.htm?language=en">Get the Complete Kit ↗</a>
+      <small>Rather pick the chips yourself? Get the <a href="/samlesaet-hobbyelektronik-og-ic-er-abn8051-dos51-8051-sbc-semi-assembled-pcb.htm?language=en">semi-assembled board</a> (SMD parts and sockets fitted) or the <a href="/samlesaet-hobbyelektronik-og-ic-er-abn8051-dos51-8051-sbc-pcb-only.htm?language=en">bare PCB</a> (you solder everything, SMD parts included); both come with a build list.</small>
+    </section>
     <section class="panel">
       <h2>Quick start</h2>
       <table>
@@ -95,7 +102,7 @@
     </section>
   </aside>
 </main>
-<footer><span>DOS/51 browser emulator · Static HTML, CSS &amp; JavaScript</span><span><a href="guide/">The Ultimate 8051 Assembly Guide</a> · <a href="/samlesaet-hobbyelektronik-og-ic-er-philips-p80c31sfpn-80c31-8051-microcontroller-dip40.htm?language=en">80C31 CPU</a> · <a href="https://github.com/AndersBNielsen/ABN8051">ABN8051 on GitHub</a> · <a href="https://github.com/AndersBNielsen/ABN8051/tree/main/emulator">Emulator &amp; firmware source</a></span></footer>
+<footer><span>DOS/51 browser emulator · Static HTML, CSS &amp; JavaScript</span><span><a href="guide/">The Ultimate 8051 Assembly Guide</a> · <a href="/samlesaet-hobbyelektronik-og-ic-er-abn8051-dos51-8051-sbc-complete-kit.htm?language=en">ABN8051 Complete Kit</a> · <a href="/samlesaet-hobbyelektronik-og-ic-er-philips-p80c31sfpn-80c31-8051-microcontroller-dip40.htm?language=en">80C31 CPU</a> · <a href="https://github.com/AndersBNielsen/ABN8051">ABN8051 on GitHub</a> · <a href="https://github.com/AndersBNielsen/ABN8051/tree/main/emulator">Emulator &amp; firmware source</a></span></footer>
 <script src="vendor/xterm.js"></script>
 <script type="module" src="app.js"></script>
 </body>

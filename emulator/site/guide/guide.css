@@ -2,3 +2,8 @@
 
 /* Wrap text and code comments, retaining true diagram/table alignment. */
 pre{white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;tab-size:4}pre.aligned{white-space:pre;overflow-wrap:normal}
+
+/* Build-this-computer call to action (ABN8051 kit). */
+.buildkit{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(220px,1fr);gap:20px 5vw;align-items:center;margin:0 max(5vw,calc((100% - 1500px)/2 + 5vw)) 55px;padding:30px clamp(18px,3vw,40px);background:#e1e6d6;border:1px solid #b8c4a8;border-left:4px solid #729a44;border-radius:6px}.buildkit h2{margin:8px 0 14px}.buildkit p{margin:0 0 12px}.buildkit p a{color:#2f5a17}.buildkit-actions p{font-size:14px;line-height:1.6;color:var(--muted);margin:16px 0 0}
+@media(max-width:650px){.buildkit{grid-template-columns:1fr;padding:22px 18px}.buildkit .button{display:block;text-align:center}}
+@media print{.buildkit{display:none}}
