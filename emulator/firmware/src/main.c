@@ -19,7 +19,18 @@ void ser_init(void)
 }
 
 /* Called by the SDCC startup code before RAM initialisation: move the stack
- * above the resident variables (3Bh-7Fh, see dos.h), keep RAM contents. */
+ * above the resident variables (3Bh-7Fh, see dos.h), keep RAM contents.
+ *
+ * Then a quick power-on self test (POST) on the LEDs (active low):
+ *   - AUXR.EXTRAM = 1, so 8051 variants with on-chip XRAM (AT89C51RC/RD2/ED2,
+ *     STC89C5x) use the bus RAM; MOVX @Ri would otherwise alias page 0.
+ *   - P1.0 blinks: the CPU runs from the ROM.
+ *   - Upper RAM 8000h-FFFFh: write (low ^ high address byte) to every byte,
+ *     then read it all back (data bits, cells and A0-A14).  The TPA is
+ *     overwritten.  A fault halts with P1.1 lit.
+ *   - P1.1, P1.2, P1.3 blink in turn.  The mask is rotated by calling the
+ *     test pattern itself: FFDCh/FFDDh hold DCh^FFh = 23h (RL A) and
+ *     DDh^FFh = 22h (RET), so a working sweep proves code fetch from RAM. */
 unsigned char __sdcc_external_startup(void) __naked
 {
     __asm
@@ -28,7 +39,38 @@ unsigned char __sdcc_external_startup(void) __naked
         mov     sp, #0x3A
         push    dpl
         push    dph
+        mov     0x8E, #0x02             ; AUXR: EXTRAM
+        mov     a, #0xFE                ; P1.0
+        acall   00010$
+        mov     dptr, #0x8000
+00001$: mov     a, dpl                  ; fill
+        xrl     a, dph
+        movx    @dptr, a
+        inc     dptr
+        mov     a, dph
+        jnz     00001$
+        mov     dptr, #0x8000
+00002$: movx    a, @dptr                ; verify
+        xrl     a, dpl
+        xrl     a, dph
+        jnz     00004$
+        inc     dptr
+        mov     a, dph
+        jnz     00002$
+        mov     a, #0xFD                ; P1.1, P1.2, P1.3
+00003$: acall   00010$
+        lcall   0xFFDC                  ; RL A in upper RAM
+        cjne    a, #0xEF, 00003$
         mov     dpl, #0
+        ret
+00004$: anl     _P1, #0xFD              ; RAM fault: P1.1 on, halt
+        sjmp    .
+00010$: anl     _P1, a                  ; blink the LED(s) in A, ~90 ms on/off
+        acall   00011$
+        orl     _P1, #0x0F
+00011$: mov     r6, #0xA0
+00012$: djnz    r7, 00012$
+        djnz    r6, 00012$
         ret
     __endasm;
 }

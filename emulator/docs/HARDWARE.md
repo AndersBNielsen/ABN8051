@@ -57,6 +57,15 @@ An SD card (or a microSD socket) is bit-banged in SPI mode 0 on the upper nibble
 * Protocol (DOS/51 driver, `firmware/src/sd51.asm`): at least 74 clocks with /CS high, CMD0, CMD8 (1AAh) to tell version 2 cards from version 1, ACMD41 with HCS until ready, CMD58 to read CCS (block addressed SDHC/SDXC) and CMD16 512 for byte addressed SDSC cards, then single block CMD17 reads and CMD24 writes. CRCs are sent only where the card checks them (CMD0, CMD8).
 * At reset DOS/51 sets P1 to DFh: LEDs off, /CS high, SCK low.
 
+## Power-on self test
+
+At every reset, before DOS/51 starts, the ROM runs a quick self test on the four user LEDs (about 1.4 s in total):
+
+1. **AUXR.EXTRAM is set** (SFR 8Eh = 02h). On 8051 variants with on-chip XRAM (AT89C51RC/RD2/ED2, STC89C5x), MOVX then goes to the RAM on the bus. With the on-chip XRAM left on, `MOVX @Ri` ignores P2, and DOS/51's paged data at 1D00h lands on top of its variables at 0000h. One symptom is "no FAT16/32 volume" from the SD commands. Parts without this register ignore the write.
+2. **P1.0 blinks:** the CPU is running from the ROM.
+3. **Upper RAM test** (8000h–FFFFh, about 0.7 s): every byte is written with (low address byte XOR high address byte), and then all of it is read back. This checks the data bits and the cells, and every address line A0–A14 gives a different pattern. The transient program area is overwritten. On a fault the CPU stops with **P1.1 lit**.
+4. **P1.1, P1.2, P1.3 blink in turn.** The LED mask is rotated by calling FFDCh, where the test pattern happens to be `23h 22h` (`RL A`, `RET`). The sweep therefore only completes if the CPU can fetch and run code from upper RAM through the 74LS00 /PSEN gating. If that fetch is broken, the board runs away and resets, so P1.0 keeps blinking and the sweep never comes.
+
 ## GPIO used by the examples
 
 * P1.0–P1.3: general purpose. The examples drive four LEDs there, and a low output turns an LED on (LED to VCC through a resistor). Programs must change only these bits (`ANL P1, #mask` / `ORL P1, #mask`, `SETB`/`CLR`/`CPL P1.n`) and never write P1.4–P1.7 directly, because those are the SD card lines; a plain `MOV P1, A` must keep the upper nibble at 1101b.

@@ -6,7 +6,7 @@ SDCC    ?= sdcc
 SDAS    ?= sdas8051
 PY      ?= python3
 CFLAGS  = -mmcs51 --model-medium --opt-code-size --std-sdcc11 -Isrc
-LDFLAGS = --code-size 0x7F00 --xram-loc 0x0000 --xram-size 0x0A00 --iram-size 128 \
+LDFLAGS = --code-size 0x8000 --xram-loc 0x0000 --xram-size 0x0A00 --iram-size 128 \
           --data-loc 0x08 -Wl-bPSEG=0x1D00 -Wl-bXSEG=0x0000
 B       = build
 CSRC    = main.c vectors.c shell.c editor.c asm.c
@@ -33,7 +33,7 @@ $(B)/dos51.ihx: $(RELS)
 
 $(B)/dos51.bin: $(B)/dos51.ihx
 	$(PY) ../scripts/ihx2bin.py $< $@ 32768
-	@$(PY) ../scripts/romsize.py $(B)/dos51.map
+	@$(PY) ../scripts/romsize.py $(B)/dos51.map || (rm -f $@; false)
 
 $(B):
 	mkdir -p $(B)
