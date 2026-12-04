@@ -42,8 +42,8 @@ test('upload a program as a binary and run it', () => {
   assert.equal(cmd(h, 'hi'), 'Hi!\n');
   assert.equal(cmd(h, 'hi.bin'), 'Hi!\n');
   // an assembled program comes back unchanged
-  cmd(h, 'asm primes.asm');
-  const d = download(h, 'primes.bin');
+  cmd(h, 'asm timer.asm');
+  const d = download(h, 'timer.bin');
   assert.ok(d.ok);
   assert.deepEqual(Array.from(d.data), Array.from(h.board.ram1.subarray(0, d.data.length)));
 });

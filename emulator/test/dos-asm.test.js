@@ -138,7 +138,7 @@ far:    RET
     [13, 'address out of range (> 0FFh)', 'MOV 100h, A'],
     [14, 'invalid operand combination', 'INC A, B'],
     [15, 'syntax error', 'DB 1 2'],
-    [19, 'code outside TPA (8000h-FFFFh)', 'NOP'],
+    [19, 'code outside TPA', 'NOP'],
   ]);
   assert.match(out, /19 lines, \d+ symbols, 14 error\(s\)\n$/);
   assert.ok(!cmd(h, 'ls').includes('bad.bin'));

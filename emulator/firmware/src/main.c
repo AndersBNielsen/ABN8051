@@ -25,12 +25,15 @@ void ser_init(void)
  *   - AUXR.EXTRAM = 1, so 8051 variants with on-chip XRAM (AT89C51RC/RD2/ED2,
  *     STC89C5x) use the bus RAM; MOVX @Ri would otherwise alias page 0.
  *   - P1.0 blinks: the CPU runs from the ROM.
- *   - Upper RAM 8000h-FFFFh: write (low ^ high address byte) to every byte,
- *     then read it all back (data bits, cells and A0-A14).  The TPA is
- *     overwritten.  A fault halts with P1.1 lit.
+ *   - Upper RAM size: 00h to 8000h, FFh to A000h; if 8000h now reads FFh the
+ *     chip repeats every 8K (a 6264 with pin 26 tied to 5 V), else 32K
+ *     (62256).  The last page (9Fh or FFh) is kept at TPA_LASTPG_ADDR.
+ *   - That RAM: write (low ^ high address byte) to every byte, then read it
+ *     all back (data bits, cells and the address lines).  The TPA is
+ *     overwritten.  A fault (or no RAM at 8000h at all) halts with P1.1 lit.
  *   - P1.1, P1.2, P1.3 blink in turn.  The mask is rotated by calling the
- *     test pattern itself: FFDCh/FFDDh hold DCh^FFh = 23h (RL A) and
- *     DDh^FFh = 22h (RET), so a working sweep proves code fetch from RAM. */
+ *     test pattern itself: 81A2h/81A3h hold A2h^81h = 23h (RL A) and
+ *     A3h^81h = 22h (RET), so a working sweep proves code fetch from RAM. */
 unsigned char __sdcc_external_startup(void) __naked
 {
     __asm
@@ -42,12 +45,26 @@ unsigned char __sdcc_external_startup(void) __naked
         mov     0x8E, #0x02             ; AUXR: EXTRAM
         mov     a, #0xFE                ; P1.0
         acall   00010$
+        mov     dptr, #0x8000           ; size: 8K copies or 32K
+        clr     a
+        movx    @dptr, a
+        mov     dph, #0xA0
+        cpl     a
+        movx    @dptr, a
+        mov     dph, #0x80
+        movx    a, @dptr
+        anl     a, #0xA0                ; R4 = end page: A0h (8K) or 00h (32K)
+        mov     r4, a
+        dec     a
+        mov     dptr, #0x09FF           ; TPA_LASTPG_ADDR
+        movx    @dptr, a
         mov     dptr, #0x8000
 00001$: mov     a, dpl                  ; fill
         xrl     a, dph
         movx    @dptr, a
         inc     dptr
         mov     a, dph
+        xrl     a, r4
         jnz     00001$
         mov     dptr, #0x8000
 00002$: movx    a, @dptr                ; verify
@@ -56,10 +73,11 @@ unsigned char __sdcc_external_startup(void) __naked
         jnz     00004$
         inc     dptr
         mov     a, dph
+        xrl     a, r4
         jnz     00002$
         mov     a, #0xFD                ; P1.1, P1.2, P1.3
 00003$: acall   00010$
-        lcall   0xFFDC                  ; RL A in upper RAM
+        lcall   0x81A2                  ; RL A in upper RAM
         cjne    a, #0xEF, 00003$
         mov     dpl, #0
         ret
@@ -102,6 +120,8 @@ void main(void)
     put_dec(fs_count());
     puts_c(" files, ");
     put_dec(fs_free());
-    puts_c(" bytes free.  TPA 8000h-FFFFh.  Type 'help'.\n\n");
+    puts_c(" bytes free.  TPA 8000h-");
+    put_hex16(TPA_END);
+    puts_c("h.  Type 'help'.\n\n");
     shell();
 }

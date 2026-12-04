@@ -60,7 +60,7 @@ Source files are plain text in the RAM disk. The assembler accepts the standard 
 
 Directives include `ORG`, `DB`/`DW` (and `DEFB`/`DEFW`), `DS`, `EQU`, `SET` or `=`, `DATA`, `IDATA`, `XDATA`, `CODE`, `BIT`, `REG`, `INCLUDE "file"` (up to four source levels), and `END`. `MODULE`, `TITLE`, `LIST`, `NOLIST`, `USING`, `CSEG` and `AREA` are accepted compatibility directives. The symbol table holds 255 names; source lines are limited to 127 characters. Errors include file name, line number and source line. Code must fit 8000h–FFFFh. `DS` gaps are zero-filled in the saved image; `.bin` always starts at 8000h, so an `ORG` above that creates a leading gap.
 
-The ROM installs `hello.asm`, `blink.asm`, `timer.asm`, `button.asm`, `upper.asm`, `primes.asm`, `files.asm` and `readme.txt` when it first formats RAM. Try `asm -r hello.asm`; inspect source with `cat hello.asm`. All seven assembly examples are assembled and executed in the end-to-end tests, including serial output, GPIO/interrupts and file I/O. `blink` and `button` drive four LEDs on P1.0–P1.3 and leave P1.4–P1.7 (the SD card) alone.
+The ROM installs `hello.asm`, `blink.asm`, `timer.asm`, `button.asm`, `upper.asm`, `files.asm` and `readme.txt` when it first formats RAM; `primes.asm` lives in `games/` with DropBlocks and Robo-Rogue and comes on the emulator's SD card (`sdget primes.asm`). Try `asm -r hello.asm`; inspect source with `cat hello.asm`. All seven assembly examples are assembled and executed in the end-to-end tests, including serial output, GPIO/interrupts and file I/O. `blink` and `button` drive four LEDs on P1.0–P1.3 and leave P1.4–P1.7 (the SD card) alone.
 
 ### DropBlocks (separate SD-card game)
 

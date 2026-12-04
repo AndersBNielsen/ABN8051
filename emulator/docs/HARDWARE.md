@@ -59,12 +59,24 @@ An SD card (or a microSD socket) is bit-banged in SPI mode 0 on the upper nibble
 
 ## Power-on self test
 
-At every reset, before DOS/51 starts, the ROM runs a quick self test on the four user LEDs (about 1.4 s in total):
+At every reset, before DOS/51 starts, the ROM runs a quick self test on the four user LEDs (about 1.4 s in total with a 62256):
 
 1. **AUXR.EXTRAM is set** (SFR 8Eh = 02h). On 8051 variants with on-chip XRAM (AT89C51RC/RD2/ED2, STC89C5x), MOVX then goes to the RAM on the bus. With the on-chip XRAM left on, `MOVX @Ri` ignores P2, and DOS/51's paged data at 1D00h lands on top of its variables at 0000h. One symptom is "no FAT16/32 volume" from the SD commands. Parts without this register ignore the write.
 2. **P1.0 blinks:** the CPU is running from the ROM.
-3. **Upper RAM test** (8000h–FFFFh, about 0.7 s): every byte is written with (low address byte XOR high address byte), and then all of it is read back. This checks the data bits and the cells, and every address line A0–A14 gives a different pattern. The transient program area is overwritten. On a fault the CPU stops with **P1.1 lit**.
-4. **P1.1, P1.2, P1.3 blink in turn.** The LED mask is rotated by calling FFDCh, where the test pattern happens to be `23h 22h` (`RL A`, `RET`). The sweep therefore only completes if the CPU can fetch and run code from upper RAM through the 74LS00 /PSEN gating. If that fetch is broken, the board runs away and resets, so P1.0 keeps blinking and the sweep never comes.
+3. **Upper RAM size and test.** The POST writes 00h to 8000h and FFh to A000h. If 8000h then reads FFh, the upper RAM repeats every 8K (a 6264, see below); otherwise it is 32K (a 62256). Every byte of that RAM is then written with (low address byte XOR high address byte), and the whole range is read back (about 0.7 s for 32K). This checks the data bits, the cells and the address lines. The transient program area is overwritten. A fault, or no RAM at 8000h at all, stops the CPU with **P1.1 lit**. The last upper RAM page (FFh or 9Fh) is stored at 09FFh for DOS/51.
+4. **P1.1, P1.2, P1.3 blink in turn.** The LED mask is rotated by calling 81A2h, where the test pattern happens to be `23h 22h` (`RL A`, `RET`). The sweep therefore only completes if the CPU can fetch and run code from upper RAM through the 74LS00 /PSEN gating. If that fetch is broken, the board runs away and resets, so P1.0 keeps blinking and the sweep never comes.
+
+## RAM chips
+
+* **Lower RAM (RAM0, 0000h–7FFFh): a 32K 62256 is required.** DOS/51 keeps its work area in 0000h–1FFFh and the RAM disk in 2000h–7FFFh.
+* **Upper RAM (RAM1, 8000h–FFFFh): a 62256, or a 6264 with pin 26 tied to 5 V.** On a 6264, pin 26 is CE2 (active-high chip enable), where the 62256 footprint carries A13. Bend pin 26 out of the socket and wire it to pin 28 (5 V). The 8K then repeats every 8K, and DOS/51 uses 8000h–9FFFh as an 8K TPA:
+  * the banner and `free` show the size;
+  * the assembler rejects code above 9FFFh;
+  * `run` refuses larger `.bin` files;
+  * the editor's buffer shrinks to 6K, plus a 2K cut buffer.
+
+  A stock 6264 would only answer at A000h–BFFFh and E000h–FFFFh, so the POST halts with P1.1 lit.
+* **Two 6264s are not supported.** With 8K of lower RAM there is no room for the RAM disk.
 
 ## GPIO used by the examples
 

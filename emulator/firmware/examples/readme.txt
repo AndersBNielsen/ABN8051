@@ -7,7 +7,8 @@ Try:   ls -l              list files
        hello World        run hello.bin with arguments
        asm -l -r blink.asm   listing + run straight away
 
-Examples: hello blink timer button upper primes files (.asm)
+Examples: hello blink timer button upper files (.asm)
+More on the SD card: primes.asm, dropblk.asm, rogue.asm (sdget NAME).
 Programs start at 8000h and return to DOS with RET or LJMP EXIT.
 System calls (LCALL): PUTC GETC KBHIT PUTS PUTSI PUTHEX PUTHEX16
   PUTDEC CRLF GETLINE DELAY ARGS FOPEN FGETC FPUTC FCLOSE GETKEY PUTB

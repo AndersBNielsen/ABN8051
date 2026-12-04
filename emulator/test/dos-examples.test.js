@@ -3,7 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { boot, cmd, PROMPT, SEC, EXAMPLES, example } from './dos-helpers.js';
+import path from 'node:path';
+import { boot, cmd, upload, PROMPT, SEC, EXAMPLES, example } from './dos-helpers.js';
 
 function primesBelow(n) {
   const s = new Uint8Array(n).fill(1), p = [];
@@ -76,11 +77,6 @@ const checks = {
     h.send('\r');
     assert.equal(h.waitFor(PROMPT), '\r\n' + PROMPT);
   },
-  'primes.asm'(h) {
-    const out = cmd(h, 'primes', { timeout: 60 });
-    const p = primesBelow(2000);
-    assert.equal(out, `Primes below 2000:\n${p.join(' ')} \n${p.length} primes found\n`);
-  },
   'files.asm'(h) {
     assert.equal(cmd(h, 'files'), 'Wrote hello.txt, reading it back:\nThis file was written by an 8051 program.\n');
     assert.equal(cmd(h, 'cat hello.txt'), 'This file was written by an 8051 program.\n');
@@ -105,6 +101,17 @@ for (const [name, check] of Object.entries(checks)) {
     check(h);
   });
 }
+
+// primes.asm left the ROM examples for room; it ships on the SD card (games/).
+test('primes.asm from the SD card files: assembles and runs', () => {
+  const { h } = boot();
+  const src = fs.readFileSync(path.join(EXAMPLES, '../../games/primes.asm'));
+  assert.ok(upload(h, 'primes.asm', new Uint8Array(src)).ok);
+  assert.match(cmd(h, 'asm primes.asm', { timeout: 60 }), /, 0 error\(s\)\n/);
+  const out = cmd(h, 'primes', { timeout: 60 });
+  const p = primesBelow(2000);
+  assert.equal(out, `Primes below 2000:\n${p.join(' ')} \n${p.length} primes found\n`);
+});
 
 test('the readme lists every example', () => {
   const readme = example('readme.txt');

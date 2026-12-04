@@ -7,7 +7,7 @@ mkdir -p dist/emu dist/vendor
 cp site/index.html site/app.js site/style.css site/.htaccess dist/
 python3 scripts/build-guide.py
 cp -R site/guide dist/guide
-cp games/dropblk.asm games/rogue.asm dist/
+cp games/dropblk.asm games/rogue.asm games/primes.asm dist/
 cp site/vendor/* dist/vendor/
 cp emu/board.js emu/cpu8051.js emu/ihex.js emu/sdcard.js emu/fatfmt.js emu/fatfile.js emu/guidefiles.js dist/emu/
 cp firmware/build/dos51.ihx dist/

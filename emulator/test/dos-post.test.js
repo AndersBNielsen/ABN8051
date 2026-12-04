@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHarness } from '../emu/harness.js';
-import { ROM_PATH, PROMPT, SEC } from './dos-helpers.js';
+import { ROM_PATH, PROMPT, SEC, cmd, upload } from './dos-helpers.js';
 
 function ledEvents(h) {
   const ev = [];
@@ -26,7 +26,7 @@ test('POST: P1.0, RAM test, then P1.1, P1.2, P1.3; pattern left in the TPA', () 
   const done = ev.find((e, i) => i > 0 && ev[i - 1].lit === 0x8 && e.lit === 0);
   assert.ok(done && done.at < 2 * SEC, `POST finishes within 2 s (${done && (done.at / SEC).toFixed(2)} s)`);
   const ram1 = h.board.cpu.xhi;
-  for (const a of [0x8000, 0x8123, 0xA5A5, 0xFF00, 0xFFDC, 0xFFDD])
+  for (const a of [0x8000, 0x8123, 0x81A2, 0x81A3, 0xA5A5, 0xFF00])
     assert.equal(ram1[a & 0x7FFF], (a & 0xFF) ^ (a >> 8), a.toString(16));
 });
 
@@ -39,6 +39,67 @@ test('POST: a stuck upper RAM bit halts with P1.1 lit and no prompt', () => {
       return k === String(0x1234) ? v | 0x08 : (typeof v === 'function' ? v.bind(t) : v);
     },
   });
+  h.run(4 * SEC);
+  assert.ok(!h.output.includes(PROMPT), 'no prompt');
+  assert.equal(h.board.portLatch(1) & 0x0F, 0x0D, 'P1.1 on, others off');
+});
+
+// Upper RAM socket with an 8K 6264.  Pin 26 of a 6264 is CE2 (active high),
+// where the 62256 footprint has A13.  pin26 = 'vcc': the pin is tied to 5 V,
+// so the 8K repeats every 8K; pin26 = 'a13': a stock chip, only present while
+// A13 is high (A000h-BFFFh, E000h-FFFFh); elsewhere the bus floats (reads
+// return the address low byte left on port 0).
+function ram6264(h, pin26) {
+  // CODE fetches read board.ram1 directly, so every copy of a cell is kept
+  // equal in ram1; MOVX goes through this proxy.
+  const ram1 = h.board.ram1;
+  const present = (i) => pin26 === 'vcc' || (i & 0x2000) !== 0;
+  const copies = pin26 === 'vcc' ? [0x0000, 0x2000, 0x4000, 0x6000] : [0x2000, 0x6000];
+  if (pin26 === 'a13') { ram1.fill(0xFF, 0x0000, 0x2000); ram1.fill(0xFF, 0x4000, 0x6000); }
+  for (let i = 0; i < 0x2000; i++) for (const c of copies) ram1[c + i] = ram1[copies[0] + i];
+  h.board.cpu.xhi = new Proxy(ram1, {
+    get(t, k) {
+      if (typeof k === 'symbol' || isNaN(k)) { const v = Reflect.get(t, k); return typeof v === 'function' ? v.bind(t) : v; }
+      const i = +k;
+      return present(i) ? t[copies[0] + (i & 0x1FFF)] : i & 0xFF;
+    },
+    set(t, k, v) {
+      const i = +k;
+      if (present(i)) for (const c of copies) t[c + (i & 0x1FFF)] = v;
+      return true;
+    },
+  });
+  return { at: (a) => ram1[copies[0] + (a & 0x1FFF)] };
+}
+
+test('62256 + 6264 (pin 26 to 5 V): POST passes, 8K TPA reported and enforced', () => {
+  const h = createHarness({ romPath: ROM_PATH, seed: 4 });
+  const mem = ram6264(h, 'vcc');
+  const ev = ledEvents(h);
+  const banner = h.waitFor(PROMPT, { timeoutCycles: 5 * SEC });
+  assert.deepEqual(ev.filter((e) => e.lit).map((e) => e.lit).slice(0, 4), [0x1, 0x2, 0x4, 0x8]);
+  assert.match(banner, /TPA 8000h-9FFFh\./);
+  assert.match(cmd(h, 'free'), /8000-9FFF RAM1 +TPA, code\+data, 8192 bytes\n/);
+  // programs inside 8000h-9FFFh work; code above the top is refused
+  assert.match(cmd(h, 'asm -r hello.asm'), /Hello from the 80C31!/);
+  assert.ok(upload(h, 'hi.asm', new TextEncoder().encode('        ORG 9FFEh\n        NOP\n        NOP\n        NOP\n')).ok);
+  assert.match(cmd(h, 'asm hi.asm'), /code outside TPA/);
+  // a .bin larger than the TPA is not loaded
+  assert.ok(upload(h, 'big.bin', new Uint8Array(8193)).ok);
+  assert.equal(cmd(h, 'big'), 'too big for the TPA\n');
+  // the editor's gap buffer ends 2K below the top: hello.asm sits just below 9800h
+  h.send('nano hello.asm\r');
+  h.waitFor('File: hello.asm', { timeoutCycles: 3 * SEC });
+  h.send('\x18');
+  h.waitFor(PROMPT, { timeoutCycles: 2 * SEC });
+  const text = cmd(h, 'cat hello.asm');
+  const tail = Array.from({ length: 20 }, (_, j) => String.fromCharCode(mem.at(0x9800 - 20 + j))).join('');
+  assert.equal(tail.replace(/\r/g, ''), text.slice(-20).replace(/\r/g, ''));
+});
+
+test('62256 + stock 6264 (pin 26 = A13): no RAM at 8000h, POST halts with P1.1 lit', () => {
+  const h = createHarness({ romPath: ROM_PATH, seed: 4 });
+  ram6264(h, 'a13');
   h.run(4 * SEC);
   assert.ok(!h.output.includes(PROMPT), 'no prompt');
   assert.equal(h.board.portLatch(1) & 0x0F, 0x0D, 'P1.1 on, others off');

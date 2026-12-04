@@ -1,14 +1,14 @@
 /* DOS/51 - "nano"-like full screen editor (VT100).
  *
- * The text lives in a gap buffer in the TPA (8000h-F7FFh, 30K); the cut
+ * The text lives in a gap buffer in the TPA (8000h up to 2K below its top: 30K, or 6K with an 8K RAM); the cut
  * buffer uses F800h-FFFFh.  Editing therefore overwrites whatever program
  * was loaded in upper RAM (like CP/M's TPA).
  */
 #include "dos.h"
 
 #define BS  ((xp)0x8000)
-#define BE  ((xp)0xF800)
-#define CB  ((xp)0xF800)
+#define BE  ed_be                /* end of the gap buffer = 2K cut buffer */
+#define CB  ed_be
 #define CBMAX 0x0800u
 
 static __xdata xp gs, ge;            /* gap */
@@ -17,6 +17,7 @@ static __xdata u16 cy, top_line;     /* cursor line, top line (0-based) */
 static __xdata u8 want_col;
 static __xdata u8 modified, redraw, cutting, cur_hoff, quit;
 static __xdata u16 cb_len;
+static __xdata xp ed_be;
 static __xdata char fname[FS_NAMELEN];
 static __xdata char pbuf[40];
 static __xdata u8 msg_shown;
@@ -535,7 +536,7 @@ static void help_screen(void)
            "  ^P ^N ^B ^F or arrows  Move    ^D / Del  Delete char\n"
            "  ^H / Backspace  Delete left    ^L  Redraw screen\n"
            "  Tab inserts a TAB (shown at 8 column stops)\n\n"
-           "The text buffer occupies the TPA (8000h-FFFFh): reload or\n"
+           "The text buffer occupies the TPA: reload or\n"
            "re-assemble programs after editing.\n\n"
            "Press any key...");
     getkey();
@@ -691,6 +692,7 @@ void editor(const char __xdata *name)
     u8 h, n;
     u16 sz;
     x_strcpy(fname, name);
+    ed_be = (xp)((u16)(u8)(TPA_LASTPG - 7) << 8);
     gs = BS;
     ge = BE;
     h = f_open(name, 'r');

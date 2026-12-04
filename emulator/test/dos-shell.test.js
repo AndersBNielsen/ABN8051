@@ -8,12 +8,12 @@ test('boot banner, RAM disk formatted with the examples, prompt', () => {
   const { h, banner } = boot();
   assert.match(banner, /DOS\/51 1\.0 {2}- {2}80C31 @ 11\.0592 MHz, 32K ROM, 64K RAM/);
   assert.match(banner, /Formatting RAM disk\.\.\. done/);
-  assert.match(banner, /RAM disk: 8 files, \d+ bytes free\.  TPA 8000h-FFFFh\.  Type 'help'\./);
+  assert.match(banner, /RAM disk: 7 files, \d+ bytes free\.  TPA 8000h-FFFFh\.  Type 'help'\./);
   assert.ok(banner.endsWith(PROMPT));
   // serial setup: mode 1, T1 auto-reload at 57600 baud
   assert.equal(h.board.baud, 57600);
   const ls = cmd(h, 'ls');
-  for (const f of ['readme.txt', 'hello.asm', 'blink.asm', 'timer.asm', 'button.asm', 'upper.asm', 'primes.asm', 'files.asm']) {
+  for (const f of ['readme.txt', 'hello.asm', 'blink.asm', 'timer.asm', 'button.asm', 'upper.asm', 'files.asm']) {
     assert.ok(ls.includes(f), `${f} missing from ls`);
   }
 });
@@ -42,13 +42,13 @@ test('file commands: echo >, cat, cp, mv, rm, touch, wc, grep, hexdump, ls -l, d
   assert.equal(cmd(h, 'rm v.txt t.txt'), '');
   assert.equal(cmd(h, 'rm v.txt'), 'no such file: v.txt\n');
   assert.equal(cmd(h, 'touch empty'), '');
-  assert.match(cmd(h, 'ls -l'), /-rw- {6}0 {2}[0-9A-F]{4} {2}empty\n9 files, \d+ bytes used, \d+ free\n$/);
+  assert.match(cmd(h, 'ls -l'), /-rw- {6}0 {2}[0-9A-F]{4} {2}empty\n8 files, \d+ bytes used, \d+ free\n$/);
   assert.equal(cmd(h, 'grep LCALL hello.asm').split('\n').filter(Boolean).length, 5);
   assert.match(cmd(h, 'grep "the 80C31" hello.asm'), /^ {3}6: +DB +"Hello from the 80C31!"/);
   assert.equal(cmd(h, 'echo AB > ab'), '');
   assert.match(cmd(h, 'hexdump ab'), /^[0-9A-F]{4}: 41 42 0A {41}AB\.\n$/);
   const df = cmd(h, 'df');
-  assert.match(df, /ramdisk +24576 +\d+ +\d+ +10\/32/);
+  assert.match(df, /ramdisk +24576 +\d+ +\d+ +9\/32/);
   // a bad name and a missing source are refused
   assert.equal(cmd(h, 'mv ab bad/name'), 'bad name: bad/name\n');
   assert.equal(cmd(h, 'cp nothing x'), 'no such file: nothing\n');
@@ -99,7 +99,7 @@ test('RAM disk survives a reset; format and examples -f', () => {
   h.board.reset();                // SRAM keeps its contents
   const banner = h.waitFor(PROMPT, { timeoutCycles: 5 * SEC });
   assert.ok(!banner.includes('Formatting'));
-  assert.match(banner, /RAM disk: 9 files/);
+  assert.match(banner, /RAM disk: 8 files/);
   assert.equal(cmd(h, 'cat keep.txt'), 'keep me\n');
   h.send('format\r');
   h.waitFor('[y/N] ');
@@ -107,10 +107,10 @@ test('RAM disk survives a reset; format and examples -f', () => {
   assert.match(h.waitFor(PROMPT), /formatted/);
   assert.equal(cmd(h, 'ls'), '');
   cmd(h, 'examples');
-  assert.equal(cmd(h, 'ls').split(/\s+/).filter(Boolean).length, 8);
+  assert.equal(cmd(h, 'ls').split(/\s+/).filter(Boolean).length, 7);
   // reboot command restarts from the ROM and keeps the disk
   h.send('reboot\r');
-  assert.match(h.waitFor(PROMPT, { timeoutCycles: 5 * SEC }), /RAM disk: 8 files/);
+  assert.match(h.waitFor(PROMPT, { timeoutCycles: 5 * SEC }), /RAM disk: 7 files/);
 });
 
 test('a corrupted RAM disk is detected and reformatted at boot', () => {

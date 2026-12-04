@@ -113,8 +113,11 @@ static void cmd_free(void)
            "0000-1FFF RAM0   DOS work area\n"
            "2000-7FFF RAM0   RAM disk, ");
     put_dec(fs_free());
-    puts_c(" bytes free\n"
-           "8000-FFFF RAM1   TPA, code+data, 32768 bytes\n"
+    puts_c(" bytes free\n8000-");
+    put_hex16(TPA_END);
+    puts_c(" RAM1   TPA, code+data, ");
+    put_dec(TPA_SIZE);
+    puts_c(" bytes\n"
            "IRAM 08-2F free for programs (banks 1-3, bits), stack shared\n");
 }
 
@@ -327,6 +330,11 @@ static u8 run_file(const char __xdata *n)
     if (h == 0xFF)
         return 0;
     sz = f_size(h);
+    if (sz > TPA_SIZE) {
+        f_close(h);
+        puts_c("too big for the TPA\n");
+        return 1;
+    }
     x_memmove((xp)TPA_BASE, f_data(h), sz);
     f_close(h);
     exec_at(TPA_BASE);

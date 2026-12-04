@@ -22,7 +22,10 @@ typedef const char __code *cstr;     /* string in ROM */
 #define DISK_BASE       0x2000u      /* RAM disk in lower RAM */
 #define DISK_END        0x8000u
 #define TPA_BASE        0x8000u      /* transient program area, executable */
-#define TPA_END         0xFFFFu
+#define TPA_LASTPG_ADDR 0x09FFu      /* POST: last upper RAM page (FFh 32K, 9Fh 8K) */
+#define TPA_LASTPG      (*(volatile u8 __xdata *)TPA_LASTPG_ADDR)
+#define TPA_END         (((u16)TPA_LASTPG << 8) | 0xFF)
+#define TPA_SIZE        ((u16)(u8)(TPA_LASTPG - 0x7F) << 8)   /* 8000h or 2000h */
 
 /* ---- serial (serial.c + asm ISR in vectors.c) ---- */
 void ser_init(void);

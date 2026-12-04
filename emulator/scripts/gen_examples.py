@@ -15,7 +15,7 @@ import os, sys
 src = sys.argv[1] if len(sys.argv) > 1 else 'firmware/examples'
 out = sys.argv[2] if len(sys.argv) > 2 else 'firmware/build/exdata.asm'
 order = ['readme.txt', 'hello.asm', 'blink.asm', 'timer.asm', 'button.asm',
-         'upper.asm', 'primes.asm', 'files.asm']
+         'upper.asm', 'files.asm']
 
 
 def lzss(data):

@@ -621,9 +621,14 @@ emit:   push    acc
         push    acc
         mov     a, pass
         cjne    a, #2, 00005$
-        mov     a, pch                  ; pass 2
+        mov     dptr, #0x09FF           ; pass 2: 8000h <= pc <= TPA end
+        movx    a, @dptr
+        clr     c
+        subb    a, pch
+        jc      00017$
+        mov     a, pch
         jb      acc.7, 00001$
-        mov     dptr, #m_tpa
+00017$: mov     dptr, #m_tpa
         lcall   err
         sjmp    00002$
 00001$: mov     dpl, pcl
@@ -2295,7 +2300,7 @@ m_number:   .asciz  "bad digit in number"
 m_phase:    .asciz  "phase error (label moved)"
 m_symfull:  .asciz  "symbol table full (255)"
 m_redef:    .asciz  "symbol redefined"
-m_tpa:      .asciz  "code outside TPA (8000h-FFFFh)"
+m_tpa:      .asciz  "code outside TPA"
 m_complex:  .asciz  "expression too complex"
 m_expr:     .asciz  "bad expression"
 m_div0:     .asciz  "division by zero"

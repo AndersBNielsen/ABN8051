@@ -195,7 +195,7 @@ test('errors: no card, no FAT volume, missing file, bad names, directories, full
   cmd(h, 'echo 1 > one.txt');
   assert.equal(cmd(h, 'sdput one.txt'), '');        // fits the last clusters
   assert.equal(cmd(h, 'sdput hello.asm h2.asm'), ''); // 626 bytes: one cluster
-  assert.equal(cmd(h, 'sdput primes.asm'), 'card full\n');
+  assert.equal(cmd(h, 'sdput timer.asm'), 'card full\n');   // 1494 bytes: two clusters
   assert.match(fatimg(small, ['ls']).stdout, /FILL\.BIN.*\nONE\.TXT +2\nH2\.ASM +\d+\n$/);
   assertValidFat(small);
   assert.notDeepEqual(Buffer.from(small), before);

@@ -34,6 +34,11 @@ const rogueSource = new Uint8Array(await fetch('rogue.asm').then((r) => {
   if (!r.ok) throw new Error(`Robo-Rogue source fetch failed: ${r.status}`);
   return r.arrayBuffer();
 }));
+// primes.asm left the ROM's built-in examples (room for the RAM size check); it lives on the card.
+const primesSource = new Uint8Array(await fetch('primes.asm').then((r) => {
+  if (!r.ok) throw new Error(`primes.asm fetch failed: ${r.status}`);
+  return r.arrayBuffer();
+}));
 // The field manual is fetched once; installing never replaces a visitor's files.
 const guideManifest = await fetch('guide/manifest.json?v=20261114mem').then(r => {
   if (!r.ok) throw new Error(`Guide manifest fetch failed: ${r.status}`);
@@ -129,6 +134,7 @@ async function loadCard() {
   const image = formatCard(CARD_MB << 20);
   putFat16File(image, 'DROPBLK.ASM', dropBlocksSource);
   putFat16File(image, 'ROGUE.ASM', rogueSource);
+  putFat16File(image, 'PRIMES.ASM', primesSource);
   for (const file of guideFiles) putFat16File(image, file.name, file.data);
   insertCard(image);
   return false;
@@ -139,7 +145,7 @@ const cardRestored = await loadCard();
 // card once, so "Download card" includes them too. Existing files are never
 // overwritten, and a game the visitor later deletes is not put back.
 // (DropBlocks predates persistent cards' common use, so only later additions are listed.)
-const BUNDLED = [['ROGUE.ASM', rogueSource]];
+const BUNDLED = [['ROGUE.ASM', rogueSource], ['PRIMES.ASM', primesSource]];
 const bundledKey = (name) => `dos51.bundled.${name}`;
 const bundledAdded = [];
 for (const [name, data] of BUNDLED) {
