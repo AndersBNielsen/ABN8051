@@ -31,7 +31,7 @@ For a TCP-backed pseudo-terminal, run `node bin/dos51.js --tcp 8051` and connect
 | Transfer | `rx FILE` (XMODEM receive), `sx FILE` (XMODEM send) |
 | SD card | `sdls`, `sdget NAME [FILE]`, `sdput FILE [NAME]`, `sdrm NAME` (FAT16/FAT32 root directory) |
 
-`asm` is two-pass and assembles into executable upper RAM starting at 8000h. By default it also saves the image as a `.bin` file; `-l` prints a source/hex listing, `-n` skips saving, and `-r` runs after success. `run` with no file restarts the image already in upper RAM. `format` erases the RAM disk; `examples -f` reinstalls the bundled examples (they are stored compressed; if the RAM disk has less than about 8.7 KB free, `examples` unpacks them in upper RAM, replacing the loaded program). File names are at most 11 characters (including extension). RAM survives reset, but not power loss unless battery-backed or saved with the emulator's `--state` option. Ctrl-C aborts a running program.
+`asm` is two-pass and assembles into the TPA, the executable upper RAM: 8000h–FFFFh on a standard board. The POST finds where it starts and ends (see `docs/HARDWARE.md`), `free` shows it, and programs use `ORG TPA`. By default it also saves the image as a `.bin` file; `-l` prints a source/hex listing, `-n` skips saving, and `-r` runs after success. `run` with no file restarts the image already in upper RAM. `format` erases the RAM disk; `examples -f` reinstalls the bundled examples (they are stored compressed; if the RAM disk has less than about 8.7 KB free, `examples` unpacks them in upper RAM, replacing the loaded program). File names are at most 11 characters (including extension). RAM survives reset, but not power loss unless battery-backed or saved with the emulator's `--state` option. Ctrl-C aborts a running program.
 
 ## SD card
 
@@ -58,7 +58,7 @@ Programs can use the card through the `SDINIT`, `SDREAD` and `SDWRITE` system ca
 
 Source files are plain text in the RAM disk. The assembler accepts the standard 8051 instruction set, labels (`name:`), forward references, decimal and `0x`/`$`/`h` hex, `b` binary and `o` octal numbers, character and quoted strings, and `;` comments. It is case-insensitive outside strings. Expressions support parentheses, unary minus and `NOT`/`~`, `HIGH`/`LOW`, arithmetic, shifts, bitwise operators, and `byte.bit` notation. `$` is the current location. `JMP` and `CALL` are long jumps/calls; use explicit `SJMP`, `AJMP` or `ACALL` when those encodings are wanted.
 
-Directives include `ORG`, `DB`/`DW` (and `DEFB`/`DEFW`), `DS`, `EQU`, `SET` or `=`, `DATA`, `IDATA`, `XDATA`, `CODE`, `BIT`, `REG`, `INCLUDE "file"` (up to four source levels), and `END`. `MODULE`, `TITLE`, `LIST`, `NOLIST`, `USING`, `CSEG` and `AREA` are accepted compatibility directives. The symbol table holds 255 names; source lines are limited to 127 characters. Errors include file name, line number and source line. Code must fit 8000h–FFFFh. `DS` gaps are zero-filled in the saved image; `.bin` always starts at 8000h, so an `ORG` above that creates a leading gap.
+Directives include `ORG`, `DB`/`DW` (and `DEFB`/`DEFW`), `DS`, `EQU`, `SET` or `=`, `DATA`, `IDATA`, `XDATA`, `CODE`, `BIT`, `REG`, `INCLUDE "file"` (up to four source levels), and `END`. `MODULE`, `TITLE`, `LIST`, `NOLIST`, `USING`, `CSEG` and `AREA` are accepted compatibility directives. The symbol table holds 255 names; source lines are limited to 127 characters. Errors include file name, line number and source line. Code must fit the TPA (`TPA` is a predefined symbol for its start). `DS` gaps are zero-filled in the saved image; `.bin` always starts at the TPA start, so an `ORG` above that creates a leading gap.
 
 The ROM installs `hello.asm`, `blink.asm`, `timer.asm`, `button.asm`, `upper.asm`, `files.asm` and `readme.txt` when it first formats RAM; `primes.asm` lives in `games/` with DropBlocks and Robo-Rogue and comes on the emulator's SD card (`sdget primes.asm`). Try `asm -r hello.asm`; inspect source with `cat hello.asm`. All seven assembly examples are assembled and executed in the end-to-end tests, including serial output, GPIO/interrupts and file I/O. `blink` and `button` drive four LEDs on P1.0–P1.3 and leave P1.4–P1.7 (the SD card) alone.
 
@@ -90,7 +90,7 @@ Arrows, hjklyubn or WASD move; bump CPUs to fight, `>` uses the lift, `q` uses S
 
 ## Program ABI and memory
 
-A user program starts at 8000h and can end with `RET` or `LJMP 7F00h` (`EXIT`). `run FILE.bin` copies the file to 8000h before starting it. The ROM forwards hardware interrupt vectors to 8003h (INT0), 800Bh (Timer 0), 8013h (INT1), and 801Bh (Timer 1); put jumps there if the program uses them. Keep Timer 1 configured for the serial baud clock and leave serial interrupts enabled for console I/O. User internal RAM is 08h–2Fh; DOS keeps 30h–3Ah and uses the stack above 3Ah. Programs may use upper XDATA beyond their code, but should avoid overwriting live instructions.
+A user program starts at `TPA` (8000h on a standard board; `ORG TPA`) and can end with `RET` or `LJMP 7F00h` (`EXIT`). `run FILE.bin` copies the file to the TPA before starting it. The ROM forwards hardware interrupt vectors to TPA+03h (INT0), TPA+0Bh (Timer 0), TPA+13h (INT1) and TPA+1Bh (Timer 1); put jumps there (`ORG TPA+0Bh`) if the program uses them. Keep Timer 1 configured for the serial baud clock and leave serial interrupts enabled for console I/O. User internal RAM is 08h–2Fh; DOS keeps 30h–3Fh (3Bh–3Fh hold the interrupt forwarding target) and uses the stack above 3Fh. Programs may use upper XDATA beyond their code, but should avoid overwriting live instructions.
 
 System calls are `LCALL` targets in the fixed ROM jump table. Except for documented results, calls preserve R0–R7 (including register-bank selection), B and DPTR. Most preserve A; read the return convention below. File-call wrappers use shared DOS scratch and must not be called recursively or from an interrupt handler. Simple console calls may be used in handlers. See [`firmware/src/syscalls.asm`](firmware/src/syscalls.asm) and the examples for exact usage.
 
@@ -126,7 +126,7 @@ The SD calls work in any register bank, preserve R0–R7, B and DPTR (A and the 
 | Address | Device / use |
 | --- | --- |
 | CODE 0000h–7FFFh | 32 KiB 27C256/28C256 ROM; jump table at 7F00h |
-| CODE 8000h–FFFFh | Upper 32 KiB RAM, executable transient program area |
+| CODE 8000h–FFFFh | Upper 32 KiB RAM, executable transient program area (TPA; 8K with a 6264, see `docs/HARDWARE.md`) |
 | XDATA 0000h–09FFh | DOS variables |
 | XDATA 0A00h–0BFFh | SD card sector buffer |
 | XDATA 0C00h–1BFFh | Assembler symbol table |

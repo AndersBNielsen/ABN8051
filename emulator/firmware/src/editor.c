@@ -1,12 +1,12 @@
 /* DOS/51 - "nano"-like full screen editor (VT100).
  *
- * The text lives in a gap buffer in the TPA (8000h up to 2K below its top: 30K, or 6K with an 8K RAM); the cut
+ * The text lives in a gap buffer in the TPA (up to 2K below its top: 30K, or 6K with an 8K RAM); the cut
  * buffer uses F800h-FFFFh.  Editing therefore overwrites whatever program
  * was loaded in upper RAM (like CP/M's TPA).
  */
 #include "dos.h"
 
-#define BS  ((xp)0x8000)
+#define BS  ed_bs
 #define BE  ed_be                /* end of the gap buffer = 2K cut buffer */
 #define CB  ed_be
 #define CBMAX 0x0800u
@@ -17,7 +17,7 @@ static __xdata u16 cy, top_line;     /* cursor line, top line (0-based) */
 static __xdata u8 want_col;
 static __xdata u8 modified, redraw, cutting, cur_hoff, quit;
 static __xdata u16 cb_len;
-static __xdata xp ed_be;
+static __pdata xp ed_bs, ed_be;
 static __xdata char fname[FS_NAMELEN];
 static __xdata char pbuf[40];
 static __xdata u8 msg_shown;
@@ -692,6 +692,7 @@ void editor(const char __xdata *name)
     u8 h, n;
     u16 sz;
     x_strcpy(fname, name);
+    ed_bs = (xp)TPA_BASE;
     ed_be = (xp)((u16)(u8)(TPA_LASTPG - 7) << 8);
     gs = BS;
     ge = BE;

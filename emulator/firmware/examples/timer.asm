@@ -1,16 +1,16 @@
 ; timer.asm - Timer 0 interrupt every 50 ms, counts seconds, toggles P1.0
-; The ROM forwards interrupt vectors to upper RAM: 000Bh -> 800Bh.
+; The ROM forwards interrupt vectors to upper RAM: 000Bh -> TPA+0Bh.
 TICKS   DATA    20h             ; internal RAM 08h-2Fh is free for programs
 SECS    DATA    21h
 NEWSEC  BIT     22h.0           ; byte.bit notation
 RELOAD  EQU     65536 - 46080   ; 50 ms at 921600 machine cycles/s
 
-        ORG     8000h
+        ORG     TPA
         LJMP    start
-        ORG     800Bh           ; Timer 0 vector
+        ORG     TPA+0Bh         ; Timer 0 vector
         LJMP    t0isr
 
-        ORG     8030h
+        ORG     TPA+30h
 start:  MOV     TICKS, #20
         MOV     SECS, #0
         CLR     NEWSEC

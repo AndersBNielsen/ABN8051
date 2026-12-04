@@ -21,11 +21,16 @@ typedef const char __code *cstr;     /* string in ROM */
 #define RXBUF_ADDR      0x1F00u      /* 256 byte serial ring buffer */
 #define DISK_BASE       0x2000u      /* RAM disk in lower RAM */
 #define DISK_END        0x8000u
-#define TPA_BASE        0x8000u      /* transient program area, executable */
-#define TPA_LASTPG_ADDR 0x09FFu      /* POST: last upper RAM page (FFh 32K, 9Fh 8K) */
+/* transient program area (executable upper RAM), measured by the POST:
+ * 62256 8000h-FFFFh, 6264 with pin 26 at 5 V 8000h-9FFFh, stock 6264 A000h-BFFFh */
+#define TPA_BASEPG_ADDR 0x09FEu
+#define TPA_LASTPG_ADDR 0x09FFu
+#define TPA_BASEPG      (*(volatile u8 __xdata *)TPA_BASEPG_ADDR)
 #define TPA_LASTPG      (*(volatile u8 __xdata *)TPA_LASTPG_ADDR)
+#define TPA_BASE        tpa_base()
+u16 tpa_base(void);                  /* TPA start address (lib51.asm) */
 #define TPA_END         (((u16)TPA_LASTPG << 8) | 0xFF)
-#define TPA_SIZE        ((u16)(u8)(TPA_LASTPG - 0x7F) << 8)   /* 8000h or 2000h */
+#define TPA_SIZE        ((u16)(u8)(TPA_LASTPG - TPA_BASEPG + 1) << 8)  /* 0 = 64K: n/a; 8000h or 2000h */
 
 /* ---- serial (serial.c + asm ISR in vectors.c) ---- */
 void ser_init(void);
@@ -55,13 +60,16 @@ void ser_isr(void) __interrupt(4) __naked;
 /* Resident state at fixed internal RAM addresses (36h-3Ah: syscalls.asm,
  * 30h-32h also in lib51.asm).  Internal RAM map:
  *   00-07 bank 0   08-1F C temporaries, free while a user program runs
- *   20-2F bit area (user programs)   30-3A DOS resident   3B-7F stack */
+ *   20-2F bit area (user programs)   30-3A DOS resident
+ *   3B-3F interrupt forwarding target (vec_hi, vec_lo[4])   40-7F stack */
 __data __at(0x30) volatile u8 rx_head;
 __data __at(0x31) volatile u8 rx_tail;
 __data __at(0x32) volatile u8 tx_ready;
 __data __at(0x33) volatile u8 user_running;
 __data __at(0x34) volatile u8 brk_flag;  /* set by ^C while DOS is running */
 __data __at(0x35) u8 saved_sp;
+__data __at(0x3B) u8 vec_hi;         /* TPA start page */
+__data __at(0x3C) u8 vec_lo[4];      /* 03h 0Bh 13h 1Bh */
 
 /* ---- key decoding (serial.c) ---- */
 #define K_UP     0x80

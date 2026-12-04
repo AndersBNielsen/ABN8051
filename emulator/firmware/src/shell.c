@@ -87,7 +87,7 @@ static void cmd_help(void)
         "Files:   ls [-l]  cat F..  rm F..  mv A B  cp A B  touch F  wc F\n"
         "         grep PAT F  hexdump F  df  format  examples\n"
         "Edit:    nano F (alias edit)\n"
-        "Build:   asm [-l] [-n] [-r] F.asm   (assembles into upper RAM 8000h+)\n"
+        "Build:   asm [-l] [-n] [-r] F.asm   (assembles into the TPA)\n"
         "Run:     run [F.bin] [args]  run (TPA)  go ADDR  NAME [args]\n"
         "SD card: sdls  sdget NAME [F]  sdput F [NAME]  sdrm NAME\n"
         "Serial:  rx F (XMODEM receive)  sx F (XMODEM send)  paste F (text, ^D ends)\n"
@@ -113,7 +113,9 @@ static void cmd_free(void)
            "0000-1FFF RAM0   DOS work area\n"
            "2000-7FFF RAM0   RAM disk, ");
     put_dec(fs_free());
-    puts_c(" bytes free\n8000-");
+    puts_c(" bytes free\n");
+    put_hex16(TPA_BASE);
+    putch('-');
     put_hex16(TPA_END);
     puts_c(" RAM1   TPA, code+data, ");
     put_dec(TPA_SIZE);
@@ -332,7 +334,7 @@ static u8 run_file(const char __xdata *n)
     sz = f_size(h);
     if (sz > TPA_SIZE) {
         f_close(h);
-        puts_c("too big for the TPA\n");
+        puts_c("too big\n");
         return 1;
     }
     x_memmove((xp)TPA_BASE, f_data(h), sz);

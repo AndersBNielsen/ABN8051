@@ -514,7 +514,11 @@ symval: mov     nameoff, #IDENT
         mov     a, #1
         movc    a, @a+dptr
         mov     r3, a
-        setb    c
+        cjne    a, #0x80, 00018$        ; TPA (8000h): the runtime start page
+        mov     dptr, #0x09FE
+        movx    a, @dptr
+        mov     r3, a
+00018$: setb    c
         ret
 00007$: mov     a, r3
         jz      00009$
@@ -621,13 +625,17 @@ emit:   push    acc
         push    acc
         mov     a, pass
         cjne    a, #2, 00005$
-        mov     dptr, #0x09FF           ; pass 2: 8000h <= pc <= TPA end
+        mov     dptr, #0x09FE           ; pass 2: TPA start <= pc <= TPA end
+        movx    a, @dptr
+        mov     r1, a
+        inc     dptr
         movx    a, @dptr
         clr     c
         subb    a, pch
         jc      00017$
         mov     a, pch
-        jb      acc.7, 00001$
+        subb    a, r1
+        jnc     00001$
 00017$: mov     dptr, #m_tpa
         lcall   err
         sjmp    00002$

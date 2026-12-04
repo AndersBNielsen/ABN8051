@@ -1115,7 +1115,9 @@ _examples_install:
         subb    a, #>_ex_total
         jnc     00001$
         mov     r4, #0
-        mov     r5, #0x80
+        mov     dptr, #0x09FE           ; TPA start page
+        movx    a, @dptr
+        mov     r5, a
 00001$: mov     r0, #s_ls
         mov     a, r4
         movx    @r0, a

@@ -9,11 +9,11 @@ Try:   ls -l              list files
 
 Examples: hello blink timer button upper files (.asm)
 More on the SD card: primes.asm, dropblk.asm, rogue.asm (sdget NAME).
-Programs start at 8000h and return to DOS with RET or LJMP EXIT.
+Programs start at TPA (see free) and return with RET or LJMP EXIT.
 System calls (LCALL): PUTC GETC KBHIT PUTS PUTSI PUTHEX PUTHEX16
   PUTDEC CRLF GETLINE DELAY ARGS FOPEN FGETC FPUTC FCLOSE GETKEY PUTB
   SDINIT SDREAD SDWRITE (512-byte sectors on the SD card)
-Interrupt vectors are forwarded to 8003h 800Bh 8013h 801Bh.
+Interrupt vectors are forwarded to TPA+03h 0Bh 13h 1Bh.
 Free internal RAM for programs: 08h-2Fh.  ^C aborts a running program.
 Transfer files with XMODEM: rx NAME (upload), sx NAME (download).
 SD card (FAT16/FAT32 root directory): sdls, sdget, sdput, sdrm.

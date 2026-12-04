@@ -10,6 +10,7 @@
         .module lib51
 
         .globl  _putb, _putch, _puts_c, _puts_x, _crlf, _put_hex8, _put_hex16
+        .globl  _tpa_base
         .globl  _put_dec, _put_dec_w, _put_dec_w_PARM_2
         .globl  _kbhit, _getch, _getch_to, _delay_ms, _rx_flush
         .globl  _x_strlen, _x_streq_c, _x_streq_c_PARM_2
@@ -123,6 +124,14 @@ hex8_a: push    acc
         addc    a, #0x40
         da      a
         sjmp    putb_a
+
+; u16 tpa_base(void): start of the TPA, from the POST (TPA_BASEPG_ADDR)
+_tpa_base:
+        mov     dptr, #0x09FE
+        movx    a, @dptr
+        mov     dph, a
+        mov     dpl, #0
+        ret
 
 _put_hex16:
 hex16_dp:

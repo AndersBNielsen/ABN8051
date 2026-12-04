@@ -29,7 +29,7 @@ CNT	DATA	2Fh		; full rows / kick index
 TOP	DATA	1Dh
 LOWC	DATA	1Eh
 
-	ORG	8000h
+	ORG	TPA
 	MOV	R0, #8		; clear 08h-2Fh
 clr:	MOV	@R0, #0
 	INC	R0

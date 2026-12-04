@@ -1,7 +1,7 @@
 ; upper.asm - line input and string handling in upper RAM
 BUF     EQU     9000h
 
-        ORG     8000h
+        ORG     TPA
 start:  LCALL   PUTSI
         DB      "Type lines, they come back in upper case. Empty line quits.", 10, 0
 loop:   LCALL   PUTSI

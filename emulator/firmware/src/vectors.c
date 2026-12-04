@@ -1,17 +1,28 @@
 /* DOS/51 - interrupt vectors, serial ISR, user program trampoline.
  *
- * Interrupts other than the serial port are forwarded to upper RAM at the
- * standard 8051 vector offsets + 0x8000, so a user program assembled at
- * ORG 8000h can place its handlers exactly as on a bare 8051:
- *     8003h INT0   800Bh T0   8013h INT1   801Bh T1
+ * Interrupts other than the serial port are forwarded to the TPA at the
+ * standard 8051 vector offsets, so a user program assembled at ORG TPA can
+ * place its handlers exactly as on a bare 8051 (ORG TPA+0Bh etc.):
+ *     TPA+03h INT0   TPA+0Bh T0   TPA+13h INT1   TPA+1Bh T1
+ * TPA is 8000h, or A000h with a stock 6264 as upper RAM: main() keeps the
+ * target in internal RAM (vec_hi 3Bh, vec_lo 3Ch-3Fh), and each vector jumps
+ * with PUSH lo, PUSH hi, RET, which leaves every register and flag alone.
  */
 #include "dos.h"
 
 
-void int0_vec(void) __interrupt(0) __naked { __asm ljmp 0x8003 __endasm; }
-void t0_vec(void)   __interrupt(1) __naked { __asm ljmp 0x800B __endasm; }
-void int1_vec(void) __interrupt(2) __naked { __asm ljmp 0x8013 __endasm; }
-void t1_vec(void)   __interrupt(3) __naked { __asm ljmp 0x801B __endasm; }
+void int0_vec(void) __interrupt(0) __naked { __asm push 0x3C 
+ push 0x3B 
+ ret __endasm; }
+void t0_vec(void) __interrupt(1) __naked { __asm push 0x3D 
+ push 0x3B 
+ ret __endasm; }
+void int1_vec(void) __interrupt(2) __naked { __asm push 0x3E 
+ push 0x3B 
+ ret __endasm; }
+void t1_vec(void) __interrupt(3) __naked { __asm push 0x3F 
+ push 0x3B 
+ ret __endasm; }
 
 /* Serial interrupt: receive into the 256 byte ring at RXBUF_ADDR, flag TX
  * completion.  ^C while a user program runs aborts it back to the shell. */

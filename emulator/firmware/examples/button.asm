@@ -1,13 +1,13 @@
 ; button.asm - count presses of a button on /INT0 (P3.2), edge triggered
-; ROM vector 0003h is forwarded to 8003h.
+; ROM vector 0003h is forwarded to TPA+03h.
 COUNT   DATA    20h
 
-        ORG     8000h
+        ORG     TPA
         LJMP    start
-        ORG     8003h           ; external interrupt 0
+        ORG     TPA+03h         ; external interrupt 0
         LJMP    int0isr
 
-        ORG     8020h
+        ORG     TPA+20h
 start:  MOV     COUNT, #0
         MOV     R7, #0FFh       ; force a first display
         SETB    IT0             ; falling edge

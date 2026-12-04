@@ -63,20 +63,28 @@ At every reset, before DOS/51 starts, the ROM runs a quick self test on the four
 
 1. **AUXR.EXTRAM is set** (SFR 8Eh = 02h). On 8051 variants with on-chip XRAM (AT89C51RC/RD2/ED2, STC89C5x), MOVX then goes to the RAM on the bus. With the on-chip XRAM left on, `MOVX @Ri` ignores P2, and DOS/51's paged data at 1D00h lands on top of its variables at 0000h. One symptom is "no FAT16/32 volume" from the SD commands. Parts without this register ignore the write.
 2. **P1.0 blinks:** the CPU is running from the ROM.
-3. **Upper RAM size and test.** The POST writes 00h to 8000h and FFh to A000h. If 8000h then reads FFh, the upper RAM repeats every 8K (a 6264, see below); otherwise it is 32K (a 62256). Every byte of that RAM is then written with (low address byte XOR high address byte), and the whole range is read back (about 0.7 s for 32K). This checks the data bits, the cells and the address lines. The transient program area is overwritten. A fault, or no RAM at 8000h at all, stops the CPU with **P1.1 lit**. The last upper RAM page (FFh or 9Fh) is stored at 09FFh for DOS/51.
-4. **P1.1, P1.2, P1.3 blink in turn.** The LED mask is rotated by calling 81A2h, where the test pattern happens to be `23h 22h` (`RL A`, `RET`). The sweep therefore only completes if the CPU can fetch and run code from upper RAM through the 74LS00 /PSEN gating. If that fetch is broken, the board runs away and resets, so P1.0 keeps blinking and the sweep never comes.
+3. **Upper RAM: where it starts, how big it is, and a test.** The POST writes 5Ah to 8000h. If it reads back, there is RAM at 8000h, and it writes 00h to 8000h and FFh to A000h: if 8000h then reads FFh, the RAM repeats every 8K (a 6264 with pin 26 tied to 5 V, 8000h–9FFFh), otherwise it is 32K (a 62256, 8000h–FFFFh). If nothing answers at 8000h, it assumes a stock 6264 at A000h–BFFFh. The first and last page of that RAM, the TPA, go to 09FEh/09FFh, and DOS/51 sets the program area from them at runtime. Every byte of the TPA is then written with (low address byte XOR high address byte) and all of it is read back (about 0.7 s for 32K). This checks the data bits, the cells and the address lines. The TPA is overwritten. A fault, or no usable RAM, stops the CPU with **P1.1 lit**.
+4. **P1.1, P1.2, P1.3 blink in turn.** The LED mask is rotated by calling into the TPA at (start+1)00h + (23h XOR (start+1)), 81A2h or A182h, where the test pattern happens to be `23h 22h` (`RL A`, `RET`). The sweep therefore only completes if the CPU can fetch and run code from upper RAM through the 74LS00 /PSEN gating. If that fetch is broken, the board runs away and resets, so P1.0 keeps blinking and the sweep never comes.
 
 ## RAM chips
 
 * **Lower RAM (RAM0, 0000h–7FFFh): a 32K 62256 is required.** DOS/51 keeps its work area in 0000h–1FFFh and the RAM disk in 2000h–7FFFh.
-* **Upper RAM (RAM1, 8000h–FFFFh): a 62256, or a 6264 with pin 26 tied to 5 V.** On a 6264, pin 26 is CE2 (active-high chip enable), where the 62256 footprint carries A13. Bend pin 26 out of the socket and wire it to pin 28 (5 V). The 8K then repeats every 8K, and DOS/51 uses 8000h–9FFFh as an 8K TPA:
-  * the banner and `free` show the size;
-  * the assembler rejects code above 9FFFh;
-  * `run` refuses larger `.bin` files;
-  * the editor's buffer shrinks to 6K, plus a 2K cut buffer.
+* **Upper RAM (RAM1): a 62256, or a 6264.** On a 6264, pin 26 is CE2 (active-high chip enable), where the 62256 footprint carries A13. The POST finds the TPA and DOS/51 adapts to it:
 
-  A stock 6264 would only answer at A000h–BFFFh and E000h–FFFFh, so the POST halts with P1.1 lit.
+  | Upper RAM chip | TPA | Size |
+  |---|---|---|
+  | 62256 | 8000h–FFFFh | 32K |
+  | 6264, stock | A000h–BFFFh (CE2 = A13) | 8K |
+  | 6264, pin 26 bent out and wired to pin 28 (5 V) | 8000h–9FFFh | 8K |
+
+  With an 8K TPA, the banner and `free` show its range, and the assembler rejects code outside it. `run` refuses larger `.bin` files. The editor's buffer is 6K plus a 2K cut buffer. Programs written with `ORG TPA` (and `ORG TPA+0Bh` for interrupt handlers) run on every board. Code assembled for a fixed `ORG 8000h` does not fit a stock 6264, and the assembler says so.
+
 * **Two 6264s are not supported.** With 8K of lower RAM there is no room for the RAM disk.
+
+## Interrupt forwarding
+
+The ROM's vectors at 0003h, 000Bh, 0013h and 001Bh jump to TPA+03h, +0Bh, +13h and +1Bh. `main()` keeps the target in internal RAM: the start page at 3Bh, the low bytes 03h, 0Bh, 13h, 1Bh at 3Ch–3Fh. Each vector is `PUSH 3Ch+n` / `PUSH 3Bh` / `RET`, which changes no register or flag. The stack therefore starts at 40h.
+
 
 ## GPIO used by the examples
 

@@ -223,7 +223,7 @@ u8 assemble(const char __xdata *name, u8 fl)
     puts_c(" bytes\n");
     if (fl & ASM_NOSAVE)
         return 1;
-    /* NAME.asm -> NAME.bin: image from 8000h */
+    /* NAME.asm -> NAME.bin: image from the TPA start */
     for (i = 0; name[i] && name[i] != '.' && i < FS_NAMELEN - 5; i++)
         lbuf[i] = name[i];
     lbuf[i++] = '.';
@@ -246,7 +246,9 @@ u8 assemble(const char __xdata *name, u8 fl)
     puts_x(lbuf);
     puts_c(" (");
     put_dec(len);
-    puts_c(" bytes, load at 8000h)\n");
+    puts_c(" bytes, load at ");
+    put_hex16(TPA_BASE);
+    puts_c("h)\n");
     return 1;
 fail:
     put_dec(errs);

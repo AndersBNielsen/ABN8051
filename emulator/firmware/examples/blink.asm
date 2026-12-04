@@ -1,6 +1,6 @@
 ; blink.asm - running light on P1.0-P1.3 (LEDs active low), any key stops
 ; P1.4-P1.7 are the SD card lines: change only the low nibble (ORL/ANL).
-        ORG     8000h
+        ORG     TPA
 start:  LCALL   PUTSI
         DB      "Running light on P1.0-P1.3 - press any key to stop", 10, 0
         MOV     R7, #0EEh       ; one LED on in each nibble

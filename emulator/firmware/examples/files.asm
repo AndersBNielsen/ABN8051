@@ -1,5 +1,5 @@
 ; files.asm - write a file on the RAM disk and read it back
-        ORG     8000h
+        ORG     TPA
 start:  MOV     DPTR, #name
         MOV     A, #'w'
         LCALL   FOPEN           ; A = handle, carry = error

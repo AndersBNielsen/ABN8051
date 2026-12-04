@@ -86,7 +86,7 @@ test('62256 + 6264 (pin 26 to 5 V): POST passes, 8K TPA reported and enforced', 
   assert.match(cmd(h, 'asm hi.asm'), /code outside TPA/);
   // a .bin larger than the TPA is not loaded
   assert.ok(upload(h, 'big.bin', new Uint8Array(8193)).ok);
-  assert.equal(cmd(h, 'big'), 'too big for the TPA\n');
+  assert.equal(cmd(h, 'big'), 'too big\n');
   // the editor's gap buffer ends 2K below the top: hello.asm sits just below 9800h
   h.send('nano hello.asm\r');
   h.waitFor('File: hello.asm', { timeoutCycles: 3 * SEC });
@@ -97,9 +97,35 @@ test('62256 + 6264 (pin 26 to 5 V): POST passes, 8K TPA reported and enforced', 
   assert.equal(tail.replace(/\r/g, ''), text.slice(-20).replace(/\r/g, ''));
 });
 
-test('62256 + stock 6264 (pin 26 = A13): no RAM at 8000h, POST halts with P1.1 lit', () => {
+test('62256 + stock 6264 (pin 26 = A13): TPA found at A000h-BFFFh, programs and interrupts work', () => {
   const h = createHarness({ romPath: ROM_PATH, seed: 4 });
   ram6264(h, 'a13');
+  const ev = ledEvents(h);
+  const banner = h.waitFor(PROMPT, { timeoutCycles: 5 * SEC });
+  assert.deepEqual(ev.filter((e) => e.lit).map((e) => e.lit).slice(0, 4), [0x1, 0x2, 0x4, 0x8], 'POST passes');
+  assert.match(banner, /TPA A000h-BFFFh\./);
+  assert.match(cmd(h, 'free'), /A000-BFFF RAM1 +TPA, code\+data, 8192 bytes\n/);
+  assert.match(cmd(h, 'asm hello.asm'), /code A000h-[0-9A-F]{4}h, \d+ bytes\n.*load at A000h\)/s);
+  assert.equal(cmd(h, 'hello'), 'Hello from the 80C31!\n');
+  // Timer 0 interrupt forwarded to TPA+0Bh = A00Bh: timer.asm toggles P1.0 once a second
+  assert.match(cmd(h, 'asm timer.asm'), /, 0 error\(s\)/);
+  h.clearOutput();
+  h.send('timer\r');
+  h.runMs(2500);
+  h.send(' ');
+  const out = h.waitFor(PROMPT, { timeoutCycles: 2 * SEC });
+  assert.match(out, /Seconds: 2/, 'the Timer 0 handler at A00Bh counted two seconds');
+  // code assembled for 8000h is refused: there is no RAM there
+  assert.ok(upload(h, 'old.asm', new TextEncoder().encode('        ORG 8000h\n        RET\n')).ok);
+  assert.match(cmd(h, 'asm old.asm'), /code outside TPA/);
+});
+
+test('upper socket empty: no RAM found, POST halts with P1.1 lit', () => {
+  const h = createHarness({ romPath: ROM_PATH, seed: 4 });
+  h.board.cpu.xhi = new Proxy(h.board.ram1, {
+    get(t, k) { return (typeof k === 'symbol' || isNaN(k)) ? Reflect.get(t, k) : +k & 0xFF; },
+    set() { return true; },
+  });
   h.run(4 * SEC);
   assert.ok(!h.output.includes(PROMPT), 'no prompt');
   assert.equal(h.board.portLatch(1) & 0x0F, 0x0D, 'P1.1 on, others off');

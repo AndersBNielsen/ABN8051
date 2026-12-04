@@ -17,7 +17,7 @@ function game() {
   const h = createHarness({ romPath: ROM_PATH, seed: 1 });
   new SDCard({ image }).attach(h.board);
   h.waitFor(PROMPT, { timeoutCycles: 5 * SEC });
-  assert.match(cmd(h, 'sdls'), /dropblk\.asm +9302/);
+  assert.match(cmd(h, 'sdls'), /dropblk\.asm +9300/);
   assert.equal(cmd(h, 'sdget dropblk.asm', { timeout: 60 }), '');
   assert.equal(cmd(h, 'cat dropblk.asm'), Buffer.from(source).toString('latin1'));
   const compiled = cmd(h, 'asm dropblk.asm', { timeout: 90 });

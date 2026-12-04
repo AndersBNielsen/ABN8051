@@ -2,7 +2,7 @@
 N       EQU     2000
 SIEVE   EQU     9000h
 
-        ORG     8000h
+        ORG     TPA
 start:  LCALL   PUTSI
         DB      "Primes below 2000:", 10, 0
         MOV     DPTR, #SIEVE    ; SIEVE[0..N-1] = 1
