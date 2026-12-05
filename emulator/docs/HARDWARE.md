@@ -42,12 +42,12 @@ Reset does not clear either RAM chip; only a power cycle does. In the emulator, 
 
 ## SD card (SPI on P1.4–P1.7)
 
-An SD card (or a microSD socket) is bit-banged in SPI mode 0 on the upper nibble of port 1:
+An SD card (or a microSD socket) is bit-banged in SPI mode 3 (SCK idles high; SD cards accept modes 0 and 3) on the upper nibble of port 1:
 
 | Pin | Signal | Direction | Idle |
 |------|--------|-----------|------|
 | P1.4 | /CS (card pin 1, DAT3) | out | high |
-| P1.5 | SCK (card pin 5, CLK) | out | low |
+| P1.5 | SCK (card pin 5, CLK) | out | high |
 | P1.6 | MOSI (card pin 2, CMD) | out | high |
 | P1.7 | MISO (card pin 7, DAT0) | in | latch kept at 1 |
 
@@ -55,7 +55,8 @@ An SD card (or a microSD socket) is bit-banged in SPI mode 0 on the upper nibble
 * The card runs at 3.3 V. The 80C31 is a 5 V part: use a 3.3 V regulator for the card, level-shift /CS, SCK and MOSI down (for example a 74LVC125 powered from 3.3 V, or resistor dividers), and feed MISO directly into P1.7 (3.3 V is a valid high for the 80C31's TTL input) or through a 74HCT buffer. Many "SD card module" boards already contain the regulator and level shifters.
 * Bit-banging gives SCK of roughly 115 kHz at 11.0592 MHz, below the 400 kHz limit for card initialisation, so the same speed is used throughout.
 * Protocol (DOS/51 driver, `firmware/src/sd51.asm`): at least 74 clocks with /CS high, CMD0, CMD8 (1AAh) to tell version 2 cards from version 1, ACMD41 with HCS until ready, CMD58 to read CCS (block addressed SDHC/SDXC) and CMD16 512 for byte addressed SDSC cards, then single block CMD17 reads and CMD24 writes. CRCs are sent only where the card checks them (CMD0, CMD8).
-* At reset DOS/51 sets P1 to DFh: LEDs off, /CS high, SCK low.
+* At reset DOS/51 sets P1 to FFh: LEDs off, /CS high, SCK high.
+* Why mode 3: SCK is high between bytes, while the driver stores each received byte with MOVX. On an ABN8051 with an AT89C51 (two chips tested), a MOVX write with AD0 low while SCK sat low made the card see an extra clock, so the sector data slipped by 1-3 bits ("no FAT16/32 volume"). The 80C31 never showed it. With SCK high during the write, the same board reads correctly. The programs in `diag/` (memtest, sddump, chipid) reproduce such checks on a real board.
 
 ## Power-on self test
 
@@ -99,7 +100,7 @@ The ROM's vectors at 0003h, 000Bh, 0013h and 001Bh jump to TPA+03h, +0Bh, +13h a
 
 ## GPIO used by the examples
 
-* P1.0–P1.3: general purpose. The examples drive four LEDs there, and a low output turns an LED on (LED to VCC through a resistor). Programs must change only these bits (`ANL P1, #mask` / `ORL P1, #mask`, `SETB`/`CLR`/`CPL P1.n`) and never write P1.4–P1.7 directly, because those are the SD card lines; a plain `MOV P1, A` must keep the upper nibble at 1101b.
+* P1.0–P1.3: general purpose. The examples drive four LEDs there, and a low output turns an LED on (LED to VCC through a resistor). Programs must change only these bits (`ANL P1, #mask` / `ORL P1, #mask`, `SETB`/`CLR`/`CPL P1.n`) and never write P1.4–P1.7 directly, because those are the SD card lines; a plain `MOV P1, A` must keep the upper nibble at 1111b.
 * P3.2 (/INT0) and P3.3 (/INT1): push buttons to GND with pull-ups.
 * P3.4 (T0) and P3.5 (T1): counter inputs.
 * P3.6 and P3.7 are /WR and /RD, so they are used by the bus.

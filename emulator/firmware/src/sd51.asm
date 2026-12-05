@@ -3,7 +3,11 @@
 ; file tool (sdls, sdget, sdput, sdrm).  Hand written for size.
 ;
 ; Wiring (docs/HARDWARE.md): P1.4 /CS, P1.5 SCK, P1.6 MOSI, P1.7 MISO,
-; SPI mode 0 at about 115 kHz (fine for initialisation, < 400 kHz).
+; SPI mode 3 (SCK idles high) at about 115 kHz (< 400 kHz for initialisation).
+; Mode 3, not 0: SCK is high whenever the CPU is not inside spi, so the
+; MOVX writes between bytes happen with SCK high.  On some boards with fast
+; 8051s (AT89C51) a bus write with AD0 low put a spike on a low SCK that the
+; card counted as a clock, and the data slipped by one or more bits.
 ;
 ; Driver entry points (also system calls SDINIT/SDREAD/SDWRITE, see
 ; syscalls.asm): register bank independent, clobber A, B, R0-R3 and the
@@ -81,12 +85,13 @@ f32:    .ds     1               ; volume is FAT32
 ;================================================================ SPI / SD
 spi_ff: mov     a, #0xFF
 ; spi: send A, return the received byte in A (MSB first).  Uses B.
+; Mode 3: falling edge, the card shifts out; rising edge, both sample.
 spi:    mov     b, #8
-00001$: rlc     a
+00001$: clr     SCK
+        rlc     a
         mov     MOSI, c
         setb    SCK
         mov     c, MISO
-        clr     SCK
         djnz    b, 00001$
         rlc     a
         ret
@@ -133,8 +138,7 @@ arg0:   clr     a
         ret
 
 sd_init:
-        orl     P1, #0xD0               ; /CS, MOSI and the MISO latch high
-        anl     P1, #0xDF               ; SCK low
+        orl     P1, #0xF0               ; /CS, SCK, MOSI and the MISO latch high
         mov     r0, #10                 ; 80 clocks with /CS high
 00001$: lcall   spi_ff
         djnz    r0, 00001$

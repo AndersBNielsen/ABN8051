@@ -143,7 +143,7 @@ void main(void)
     P2 = PDATA_PAGE;                 /* MOVX @Ri page for pdata locals */
     IE = 0;
     IP = 0;
-    P1 = 0xDF;                       /* LEDs off; SD card: /CS high, SCK low */
+    P1 = 0xFF;                       /* LEDs off; SD card: /CS, SCK (mode 3) high */
     user_running = 0;
     ser_init();
     delay_ms(20);

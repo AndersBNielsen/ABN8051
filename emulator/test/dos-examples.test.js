@@ -29,11 +29,11 @@ const checks = {
     h.waitFor(PROMPT, { timeoutCycles: 2 * SEC });
     h.board.onPortWrite = () => {};
     // one LED (active low) walks around P1.0-P1.3 every 120 ms, all off at
-    // the end; the SD card lines P1.4-P1.7 keep their idle levels (DFh)
+    // the end; the SD card lines P1.4-P1.7 keep their idle levels (FFh: /CS and SCK high)
     const lit = seen.filter((v) => (v & 15) !== 15);
-    assert.deepEqual(lit.slice(0, 8), [0xDE, 0xDD, 0xDB, 0xD7, 0xDE, 0xDD, 0xDB, 0xD7]);
-    assert.ok(seen.every((v) => (v & 0xF0) === 0xD0), 'P1.4-P1.7 changed');
-    assert.equal(h.board.portLatch(1), 0xDF);
+    assert.deepEqual(lit.slice(0, 8), [0xFE, 0xFD, 0xFB, 0xF7, 0xFE, 0xFD, 0xFB, 0xF7]);
+    assert.ok(seen.every((v) => (v & 0xF0) === 0xF0), 'P1.4-P1.7 changed');
+    assert.equal(h.board.portLatch(1), 0xFF);
   },
   'timer.asm'(h) {
     h.send('timer\r');
@@ -65,7 +65,7 @@ const checks = {
     h.send('q');
     const out = h.waitFor(PROMPT, { timeoutCycles: 2 * SEC });
     assert.match(out, /Presses: 0\rPresses: 1\rPresses: 2\rPresses: 3\rPresses: 4\rPresses: 5\r\n/);
-    assert.equal(h.board.portLatch(1), 0xDF ^ 5);  // binary count on the LEDs
+    assert.equal(h.board.portLatch(1), 0xFF ^ 5);  // binary count on the LEDs
   },
   'upper.asm'(h) {
     h.send('upper\r');
