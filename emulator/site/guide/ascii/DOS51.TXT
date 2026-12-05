@@ -42,6 +42,25 @@ card to solve a RAM-disk capacity problem. Use the online edition for
 search and the complete opcode table. Download card saves the actual FAT16
 image with the text files in its root.
 
+REAL BOARD: CONSOLE AND FILES
+Connect USB-C and open a terminal at 57600 baud, 8N1, no flow control
+(macOS: screen /dev/tty.usbserial-XXXX 57600). Reset runs the POST on the
+LEDs, then the banner and the prompt.
+
+Two ways to put a file on the RAM disk:
+- SD card: copy it to the card root (8.3 name), then sdget NAME. sdput
+NAME copies it back.
+- XMODEM over the console: type rx NAME, then start an XMODEM send in the
+terminal program within a few seconds. Tera Term: File > Transfer > XMODEM
+> Send. minicom: Ctrl-A S, xmodem. screen with lrzsz: Ctrl-A, then :exec
+!! lsx FILE (sx FILE on Linux). Or close the terminal and run python3
+emulator/scripts/dos51-send.py PORT FILE from the ABN8051 repository.
+sx NAME sends a file the other way (XMODEM receive in the terminal).
+
+Large sources fill the 24 KB RAM disk quickly: assemble and run without
+saving the binary (asm -n -r rogue.asm), rm what you no longer need, or
+format and restore the examples with examples -f.
+
 BOARD GPIO
 P1.0-P1.3 are the example LED lines (active low). P1.4=/CS, P1.5=SCK,
 P1.6=MOSI, P1.7=MISO for software SPI. Leave the MISO latch high for

@@ -26,6 +26,30 @@ DropBlocks, Robo-Rogue (by SudoNet) and the nano-style editor with `blink.asm`, 
 
 From `emulator/`, run `make -C firmware` to rebuild the 32 KiB ROM, `npm test` to run the suite, or `node bin/dos51.js` for a local serial console. See the emulator README for prerequisites and usage.
 
+## Getting started with the board
+
+1. **Connect.** Plug in USB-C. The board appears as a USB serial port (CH340G). Open a terminal at **57600 baud, 8N1, no flow control**:
+   - macOS: `screen /dev/tty.usbserial-XXXX 57600` (`ls /dev/tty.usbserial*` shows the name)
+   - Linux: `screen /dev/ttyUSB0 57600`
+   - Windows: Tera Term or PuTTY on the board's COM port
+2. **Power up or press reset.** The POST blinks P1.0, tests the upper RAM, then sweeps P1.1–P1.3; P1.1 staying lit means a RAM fault. DOS/51 prints its banner with the RAM disk and the TPA range, then the `dos51$` prompt.
+3. **Try the built-in examples:** `ls`, `cat hello.asm`, `asm -r blink.asm` (any key stops), `nano hello.asm`. `help` lists every command.
+
+### Getting files onto the board
+
+The RAM disk holds 24 KiB and survives a reset, but not a power cycle. There are two ways to get files onto it:
+
+- **From a microSD card** (FAT16 or FAT32, files in the root, 8.3 names): `sdls`, then `sdget rogue.asm`. Use `sdput NAME` to save a RAM disk file back to the card.
+- **Over the USB serial console with XMODEM.** No card needed. At the prompt type `rx NAME`, then start an XMODEM *send* of the file from your terminal program within a few seconds:
+  - **Any OS, Python:** close the terminal, then run `python3 emulator/scripts/dos51-send.py PORT FILE` (needs `pip install pyserial`). It types `rx` for you.
+  - **Tera Term (Windows):** File → Transfer → XMODEM → Send…
+  - **minicom (Linux/macOS):** Ctrl-A S, choose xmodem.
+  - **screen (macOS/Linux)** with lrzsz (`brew install lrzsz`, or `apt install lrzsz`): press Ctrl-A, type `:exec !! lsx FILE` and press Enter (`sx FILE` on Linux).
+
+  `sx NAME` sends a file the other way: start an XMODEM *receive* in the terminal program.
+
+Programs and games are bigger than they look. For example, Robo-Rogue's 14 KiB source leaves no room on the RAM disk for the 4 KiB `rogue.bin`, so assemble and run it without saving the binary: `asm -n -r rogue.asm`. Use `rm` to make room, or `format` to clear the disk; `examples -f` brings the built-in examples back.
+
 ## Getting a PCB
 This project is kindly sponsored by JLCPCB. They offer cheap, professional looking PCBs and super fast delivery.
 

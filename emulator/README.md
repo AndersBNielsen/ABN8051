@@ -28,7 +28,7 @@ For a TCP-backed pseudo-terminal, run `node bin/dos51.js --tcp 8051` and connect
 | Build/run | `asm [-l] [-n] [-r] FILE.asm`, `run [FILE.bin] [args]`, `go ADDRESS`, `NAME [args]` (loads `NAME.bin`) |
 | Memory | `mem [-c] ADDRESS [LENGTH]` (`-c` reads CODE), `poke ADDRESS BYTE...` (XDATA), `free` |
 | System | `help`, `ver`, `clear`, `stty [ROWS COLS]`, `examples [-f]`, `format`, `reboot` |
-| Transfer | `rx FILE` (XMODEM receive), `sx FILE` (XMODEM send) |
+| Transfer | `rx FILE` (XMODEM receive), `sx FILE` (XMODEM send); on a real board send with your terminal's XMODEM upload or `python3 scripts/dos51-send.py PORT FILE` (see the top-level README's *Getting started*) |
 | SD card | `sdls`, `sdget NAME [FILE]`, `sdput FILE [NAME]`, `sdrm NAME` (FAT16/FAT32 root directory) |
 
 `asm` is two-pass and assembles into the TPA, the executable upper RAM: 8000h–FFFFh on a standard board. The POST finds where it starts and ends (see `docs/HARDWARE.md`), `free` shows it, and programs use `ORG TPA`. By default it also saves the image as a `.bin` file; `-l` prints a source/hex listing, `-n` skips saving, and `-r` runs after success. `run` with no file restarts the image already in upper RAM. `format` erases the RAM disk; `examples -f` reinstalls the bundled examples (they are stored compressed; if the RAM disk has less than about 8.7 KB free, `examples` unpacks them in upper RAM, replacing the loaded program). File names are at most 11 characters (including extension). RAM survives reset, but not power loss unless battery-backed or saved with the emulator's `--state` option. Ctrl-C aborts a running program.
