@@ -17,7 +17,7 @@ function game() {
   const h = createHarness({ romPath: ROM_PATH, seed: 1 });
   new SDCard({ image }).attach(h.board);
   h.waitFor(PROMPT, { timeoutCycles: 5 * SEC });
-  assert.match(cmd(h, 'sdls'), /dropblk\.asm +9300/);
+  assert.match(cmd(h, 'sdls'), /dropblk\.asm +9303/);
   assert.equal(cmd(h, 'sdget dropblk.asm', { timeout: 60 }), '');
   assert.equal(cmd(h, 'cat dropblk.asm'), Buffer.from(source).toString('latin1'));
   const compiled = cmd(h, 'asm dropblk.asm', { timeout: 90 });
@@ -53,7 +53,7 @@ test('DropBlocks on SD card: assemble, move, rotate, drop, pause and quit', () =
   assert.equal(ram[0x19], paused, 'gravity waits while paused');
   h.send('p'); h.runMs(80);
   h.send(' '); h.runMs(400);
-  assert.ok(h.board.ram1.subarray(0x6000, 0x6140).some(v => v > 0 && v < 8), 'hard drop locks blocks');
+  assert.ok(h.board.ram1.subarray(0x1C00, 0x1D40).some(v => v > 0 && v < 8), 'hard drop locks blocks');
   const playing = new Screen(); playing.write(h.output);
   assert.match(playing.dump(), /Score +0/);
   h.send('q'); h.waitFor(PROMPT, { timeoutCycles: 5 * SEC });
@@ -72,11 +72,11 @@ test('DropBlocks clears a completed row and scores it', () => {
   const xs = Array.from(ram.subarray(0x0c, 0x10));
   const maxy = Math.max(...ys);
   const holes = new Set(xs.filter((_, i) => ys[i] === maxy));
-  for (let c = 1; c <= 10; c++) board[0x6000 + 19 * 16 + c] = holes.has(c) ? 0 : 1;
+  for (let c = 1; c <= 10; c++) board[0x1C00 + 19 * 16 + c] = holes.has(c) ? 0 : 1;
   h.send(' '); h.runMs(600);
   assert.equal(ram[0x28] * 256 + ram[0x29], 1, 'one row cleared');
   assert.ok(ram[0x2a] * 256 + ram[0x2b] > 0, 'score increased');
-  assert.ok(Array.from(board.subarray(0x6000 + 19 * 16 + 1, 0x6000 + 19 * 16 + 11)).some(v => v === 0), 'cleared row compacted');
+  assert.ok(Array.from(board.subarray(0x1C00 + 19 * 16 + 1, 0x1C00 + 19 * 16 + 11)).some(v => v === 0), 'cleared row compacted');
   h.send('q'); h.waitFor(PROMPT, { timeoutCycles: 5 * SEC });
 });
 
@@ -85,7 +85,7 @@ test('DropBlocks game over waits for a key, then returns to DOS', () => {
   // Occupy only spawn columns, not a complete row. The current piece can
   // still hard-drop; the next one must collide at the top.
   const board = h.board.ram1;
-  for (let y = 0; y < 4; y++) for (let x = 4; x <= 7; x++) board[0x6000 + y * 16 + x] = 1;
+  for (let y = 0; y < 4; y++) for (let x = 4; x <= 7; x++) board[0x1C00 + y * 16 + x] = 1;
   h.send(' '); h.waitFor('GAME OVER', { timeoutCycles: 6 * SEC });
   h.send('x'); h.waitFor(PROMPT, { timeoutCycles: 5 * SEC });
   assert.match(cmd(h, 'ver'), /DOS\/51/);

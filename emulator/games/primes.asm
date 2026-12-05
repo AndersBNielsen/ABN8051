@@ -1,6 +1,6 @@
 ; primes.asm - sieve of Eratosthenes, flag array in upper RAM (MOVX)
 N       EQU     2000
-SIEVE   EQU     9000h
+SIEVE   EQU     TPA+1000h
 
         ORG     TPA
 start:  LCALL   PUTSI

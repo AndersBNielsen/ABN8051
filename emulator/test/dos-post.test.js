@@ -1,6 +1,7 @@
 // Power-on self test in __sdcc_external_startup (firmware/src/main.c):
 // P1.0 blinks, upper RAM gets a write/verify pass, then P1.1-P1.3 blink with
 // the LED mask rotated by code executed from upper RAM.
+import fs from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHarness } from '../emu/harness.js';
@@ -142,4 +143,16 @@ test('asm right after a cold boot, before any other file command', () => {
     const out = cmd(h, 'asm blink.asm');
     assert.match(out, /20 lines, 2 symbols, 0 error\(s\)\ncode 8000h-8055h, 86 bytes\n/);
   }
+});
+
+// The SD-card games keep their data at TPA-relative addresses, so they also
+// run with a stock 6264 (TPA A000h-BFFFh): primes' sieve at TPA+1000h.
+test('stock 6264: primes.asm (sieve at TPA+1000h) runs correctly', () => {
+  const h = createHarness({ romPath: ROM_PATH, seed: 4 });
+  ram6264(h, 'a13');
+  h.waitFor(PROMPT, { timeoutCycles: 5 * SEC });
+  const src = fs.readFileSync(new URL('../games/primes.asm', import.meta.url));
+  assert.ok(upload(h, 'primes.asm', new Uint8Array(src)).ok);
+  assert.match(cmd(h, 'asm -n primes.asm', { timeout: 60 }), /0 error\(s\)\ncode A000h-/);
+  assert.match(cmd(h, 'run', { timeout: 60 }), /\n303 primes found\n$/);
 });

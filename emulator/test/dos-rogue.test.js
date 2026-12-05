@@ -18,7 +18,7 @@ test('Robo-Rogue: SD import, assemble, title, start, quit; preserve existing car
   const h = createHarness({ romPath: ROM_PATH, seed: 1 });
   new SDCard({ image }).attach(h.board);
   h.waitFor(PROMPT, { timeoutCycles: 5 * SEC });
-  assert.match(cmd(h, 'sdls'), /rogue\.asm +14061/);
+  assert.match(cmd(h, 'sdls'), /rogue\.asm +14079/);
   assert.equal(cmd(h, 'sdget rogue.asm', { timeout: 90 }), '');
   assert.equal(cmd(h, 'cat rogue.asm'), Buffer.from(source).toString('latin1'));
   assert.match(cmd(h, 'asm -n rogue.asm', { timeout: 180 }), /0 error\(s\)/);

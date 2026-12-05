@@ -71,7 +71,7 @@ sdget dropblk.asm
 asm -r dropblk.asm
 ```
 
-The source also works on a real DOS/51 board: copy it to a FAT16 card, or upload it to the RAM disk with `rx dropblk.asm`/the browser’s **Upload file…** control. The RAM disk has room for the 9.1 KiB source and 1373-byte assembled program on a freshly formatted machine. `sdput dropblk.asm` saves an uploaded copy to the SD card. The browser page also offers a direct source download.
+The source also works on a real DOS/51 board: copy it to a FAT16 card, or upload it to the RAM disk with `rx dropblk.asm`/the browser’s **Upload file…** control. The RAM disk has room for the 9.1 KiB source and 1373-byte assembled program on a freshly formatted machine. Like Robo-Rogue and primes.asm it keeps its data at a TPA-relative address (`BOARD EQU TPA+1C00h`), so it also runs with an 8K upper RAM. `sdput dropblk.asm` saves an uploaded copy to the SD card. The browser page also offers a direct source download.
 
 Controls: arrows or A/D for left/right, W/Up rotate, S/Down soft drop, Space hard drop, P pause, Q or Esc quit. H/J/K/L also work as movement alternatives. Pieces use coloured `[]` blocks; gravity accelerates with level, and score/lines/next piece are shown alongside the board.
 

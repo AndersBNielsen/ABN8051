@@ -3,7 +3,7 @@
 ; Space drops, P pauses, Q or Esc quits.
 ; The board is 16 bytes per row in XDATA: 0 empty, 1-7 a block's
 ; colour, 8 wall (columns 0 and 11-15, rows 20-23).
-BOARD	EQU	0E000h
+BOARD	EQU	TPA+1C00h
 TICK20	EQU	65536-18432	; Timer 0 overflows every 20 ms
 PCELL	EQU	08h		; piece: rows 08h-0Bh, columns 0Ch-0Fh
 QCELL	EQU	10h		; candidate position, same layout
