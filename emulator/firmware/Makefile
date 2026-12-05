@@ -18,6 +18,24 @@ all: $(B)/dos51.bin
 $(B)/%.rel: src/%.c src/dos.h Makefile | $(B)
 	$(SDCC) $(CFLAGS) -c $< -o $@
 
+# Build id for the banner: last commit that changed the firmware source, its
+# date, '+' if the source has uncommitted changes.  Commit the source first,
+# then build and commit the ROM, so the ROM names a real commit.
+# version.h is only rewritten when the id changes.
+SRCPATHS = src examples Makefile ../scripts/gen_examples.py
+GIT_HASH := $(shell git log -1 --format=%h -- $(SRCPATHS) 2>/dev/null)
+GIT_DATE := $(shell git log -1 --format=%cd --date=format:%Y-%m-%d -- $(SRCPATHS) 2>/dev/null)
+GIT_DIRTY := $(shell git diff --quiet HEAD -- $(SRCPATHS) 2>/dev/null || echo +)
+BUILD_ID ?= $(if $(GIT_HASH),$(GIT_HASH)$(GIT_DIRTY) $(GIT_DATE),unknown)
+$(B)/version.h: FORCE | $(B)
+	@echo '#define DOS_BUILD "$(BUILD_ID)"' > $@.tmp
+	@cmp -s $@.tmp $@ && rm -f $@.tmp || mv $@.tmp $@
+
+$(B)/main.rel: $(B)/version.h
+$(B)/main.rel: CFLAGS += -I$(B)
+
+FORCE:
+
 $(B)/%.rel: src/%.asm | $(B)
 	$(SDAS) -plosgff $@ $<
 
@@ -40,4 +58,4 @@ $(B):
 
 clean:
 	rm -rf $(B)
-.PHONY: all clean
+.PHONY: all clean FORCE

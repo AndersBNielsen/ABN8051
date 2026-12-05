@@ -5,7 +5,8 @@
 #include <8051.h>
 #include <stdint.h>
 
-#define DOS_VERSION "1.0"
+#define DOS_VERSION "1.1"
+extern __code const char banner[];   /* "DOS/51 1.1 build <commit> <date> ..." */
 
 typedef unsigned char u8;
 typedef unsigned int u16;

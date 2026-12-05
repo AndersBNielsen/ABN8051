@@ -271,7 +271,7 @@ static void cmd_stty(void)
 
 static void cmd_ver(void)
 {
-    puts_c("DOS/51 " DOS_VERSION " for 80C31 @ 11.0592 MHz, 32K ROM, 2x32K RAM\n");
+    puts_c(banner);
 }
 
 static u8 confirm(cstr q)

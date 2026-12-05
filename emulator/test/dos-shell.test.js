@@ -6,7 +6,7 @@ import { boot, cmd, PROMPT, SEC, tpa } from './dos-helpers.js';
 
 test('boot banner, RAM disk formatted with the examples, prompt', () => {
   const { h, banner } = boot();
-  assert.match(banner, /DOS\/51 1\.0 {2}- {2}80C31 @ 11\.0592 MHz, 32K ROM, 64K RAM/);
+  assert.match(banner, /DOS\/51 1\.1 build ([0-9a-f]{7,}\+? \d{4}-\d{2}-\d{2}|unknown) {2}- {2}80C31 @ 11\.0592 MHz\r\n/);
   assert.match(banner, /Formatting RAM disk\.\.\. done/);
   assert.match(banner, /RAM disk: 7 files, \d+ bytes free\.  TPA 8000h-FFFFh\.  Type 'help'\./);
   assert.ok(banner.endsWith(PROMPT));
@@ -19,12 +19,12 @@ test('boot banner, RAM disk formatted with the examples, prompt', () => {
 });
 
 test('help, ver, unknown command, empty line', () => {
-  const { h } = boot();
+  const { h, banner } = boot();
   const help = cmd(h, 'help');
   for (const w of ['ls', 'cat', 'rm', 'mv', 'cp', 'nano', 'asm', 'run', 'rx', 'sx', 'mem', 'hexdump', 'grep']) {
     assert.ok(help.includes(w), `help lacks ${w}`);
   }
-  assert.match(cmd(h, 'ver'), /DOS\/51 1\.0 for 80C31/);
+  assert.equal(cmd(h, 'ver'), banner.match(/DOS\/51 1\.1 build [^\r]*/)[0] + '\n');
   assert.equal(cmd(h, 'frobnicate'), 'frobnicate: command not found (try help)\n');
   assert.equal(cmd(h, ''), '\n'.slice(1));
 });
@@ -82,11 +82,11 @@ test('line editing: backspace, history (Up), tab completion', () => {
   const { h } = boot();
   const done = /\r\n(dos51\$ )$/;
   h.send('verx\x08\r');
-  assert.match(h.waitFor(done), /DOS\/51 1\.0 for/);
+  assert.match(h.waitFor(done), /DOS\/51 1\.1 build /);
   h.send('\x1b[A');               // recall "ver"
   h.runMs(100);
   h.send('\r');
-  assert.match(h.waitFor(done), /dos51\$ ver\r\nDOS\/51 1\.0 for/);
+  assert.match(h.waitFor(done), /dos51\$ ver\r\nDOS\/51 1\.1 build /);
   h.send('cat hel\t');            // completes to "hello.asm "
   h.runMs(100);
   h.send('\r');

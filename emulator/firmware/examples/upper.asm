@@ -1,5 +1,5 @@
 ; upper.asm - line input and string handling in upper RAM
-BUF     EQU     9000h
+BUF     EQU     TPA+1000h
 
         ORG     TPA
 start:  LCALL   PUTSI

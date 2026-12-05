@@ -66,6 +66,17 @@ At every reset, before DOS/51 starts, the ROM runs a quick self test on the four
 3. **Upper RAM: where it starts, how big it is, and a test.** The POST writes 5Ah to 8000h. If it reads back, there is RAM at 8000h, and it writes 00h to 8000h and FFh to A000h: if 8000h then reads FFh, the RAM repeats every 8K (a 6264 with pin 26 tied to 5 V, 8000h–9FFFh), otherwise it is 32K (a 62256, 8000h–FFFFh). If nothing answers at 8000h, it assumes a stock 6264 at A000h–BFFFh. The first and last page of that RAM, the TPA, go to 09FEh/09FFh, and DOS/51 sets the program area from them at runtime. Every byte of the TPA is then written with (low address byte XOR high address byte) and all of it is read back (about 0.7 s for 32K). This checks the data bits, the cells and the address lines. The TPA is overwritten. A fault, or no usable RAM, stops the CPU with **P1.1 lit**.
 4. **P1.1, P1.2, P1.3 blink in turn.** The LED mask is rotated by calling into the TPA at (start+1)00h + (23h XOR (start+1)), 81A2h or A182h, where the test pattern happens to be `23h 22h` (`RL A`, `RET`). The sweep therefore only completes if the CPU can fetch and run code from upper RAM through the 74LS00 /PSEN gating. If that fetch is broken, the board runs away and resets, so P1.0 keeps blinking and the sweep never comes.
 
+### Which 8051 is in the socket? (diag/chipid.asm)
+
+Cheap "AT89C51"s are often relabelled 8052-class parts. `diag/chipid.asm` (upload it with `rx`, then `asm -r chipid.asm`) prints:
+
+* **Timer 2 / 256 byte IRAM:** "yes" means an 8052-class chip (STC89C52, AT89S52, P89V51RD2, W78E516...). A genuine AT89C51 or 80C31 has neither.
+* **SFR 8Eh, 8Fh, A2h, B7h, C0h, E7h, E8h:** registers that exist on some variants only (AUXR, CKCON, AUXR1, IPH, STC's XICON/ISP_CONTR/P4). A plain 8051 reads them as junk, often FFh.
+* **MOVX @R0 test** with AUXR = 02h (what DOS/51 sets) and 00h: it writes 11h to 1DF0h and 22h to 00F0h through DPTR, then reads `MOVX @R0` with P2 = 1Dh, R0 = F0h. **11** is correct (the paged data reaches the RAM on the bus). **22** means on-chip XRAM shadows page 0 and AUXR.EXTRAM does not switch it off on this chip; any other value means `MOVX @Ri` goes somewhere else. Both bytes and AUXR are restored.
+* **SD sector 0:** the first 16 bytes, the first partition entry (1BEh) and the signature at 1FEh, which must read 55 AA. If the MOVX test says 11 but this shows garbage, suspect the SPI lines (port drive, level shifting) rather than memory.
+
+The boot banner (and `ver`) names the ROM build: `DOS/51 1.1 build <commit> <date>`, the last commit that changed the firmware source (a `+` means it was built with uncommitted changes).
+
 ## RAM chips
 
 * **Lower RAM (RAM0, 0000h–7FFFh): a 32K 62256 is required.** DOS/51 keeps its work area in 0000h–1FFFh and the RAM disk in 2000h–7FFFh.
