@@ -130,3 +130,16 @@ test('upper socket empty: no RAM found, POST halts with P1.1 lit', () => {
   assert.ok(!h.output.includes(PROMPT), 'no prompt');
   assert.equal(h.board.portLatch(1) & 0x0F, 0x0D, 'P1.1 on, others off');
 });
+
+// Regression (found on the real board, Dec 2026): asm51 saved the caller's P2
+// with MOV dir,P2, which on the ROM-less 80C31 reads the code address on the
+// pins, so C pdata (f_open's mode) went to the wrong page.  The emulator now
+// models P2 pin reads; assembling straight after a cold boot must work.
+test('asm right after a cold boot, before any other file command', () => {
+  for (const seed of [1, 5]) {
+    const h = createHarness({ romPath: ROM_PATH, seed });
+    h.waitFor(PROMPT, { timeoutCycles: 5 * SEC });
+    const out = cmd(h, 'asm blink.asm');
+    assert.match(out, /20 lines, 2 symbols, 0 error\(s\)\ncode 8000h-8055h, 86 bytes\n/);
+  }
+});

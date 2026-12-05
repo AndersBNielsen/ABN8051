@@ -58,7 +58,7 @@
         nameoff = 0x1E
         isize   = 0x1F
         aflags  = 0x2F          ; bit addressable: bits 78h-7Fh
-        savp2   = 0x2E          ; caller's P2 (SDCC pdata page)
+        CPG     = 0x1D          ; caller's P2: SDCC pdata page (PDATA_PAGE)
         F_LAB   = 0x78
         F_DOT   = 0x79
         F_WANT  = 0x7A
@@ -115,8 +115,8 @@
 ; entry
 ;==========================================================================
 _asm_line:
-        mov     savp2, P2R
-        mov     P2R, #PG
+        mov     P2R, #PG                ; (never read P2: on the ROM-less 80C31
+                                        ;  its pins carry the code address)
         mov     r1, #S_PASS
         movx    a, @r1
         mov     pass, a
@@ -145,7 +145,7 @@ _asm_line:
         inc     r1
         mov     a, lsh
         movx    @r1, a
-        mov     P2R, savp2
+        mov     P2R, #CPG
         ret
 
 ;==========================================================================
@@ -164,7 +164,7 @@ err_c:  push    0
         push    5
         push    6
         push    7
-        mov     P2R, savp2
+        mov     P2R, #CPG
         jnz     00001$
         lcall   _asm_err
         sjmp    00002$

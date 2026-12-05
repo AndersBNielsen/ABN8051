@@ -147,6 +147,7 @@ test('random instruction streams match ucsim (s51)', { skip: !S51 && 's51 not in
     const code = new Uint8Array(65536).fill(0xFF);
     code.set(images[c]);
     const cpu = new CPU8051({ code });
+    cpu.p2pins = 'latch';            // ucsim models internal code memory: P2 reads the latch
     let cyc = 0;
     for (let s = 0; s < STEPS; s++) cyc += cpu.step();
     const diffs = [];

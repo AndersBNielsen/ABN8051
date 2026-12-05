@@ -161,6 +161,10 @@ export class CPU8051 {
     switch (a) {
       case 0x90: return d[0x90] & this.p1in;
       case 0xB0: return d[0xB0] & this.p3in;
+      // ROM-less 80C31 (EA low): the P2 pins carry the high byte of the code
+      // address being fetched, so reading P2 (non read-modify-write) returns
+      // that, not the latch.  MOVX @Ri still drives the latch (see 0xE2/0xF2).
+      case 0xA0: return this.p2pins === 'latch' ? d[0xA0] : (this.pc >> 8) & 0xFF;
       case 0x99: return this.sbufRx;
       case 0xD0: return (d[PSW] & 0xFE) | PARITY[d[ACC]];
       default: return SFR_IMPL[a] ? d[a] : 0xFF;
