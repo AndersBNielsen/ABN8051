@@ -1039,7 +1039,7 @@
 				)
 			)
 		)
-		(property "Value" "330R"
+		(property "Value" "1k"
 			(at 0 1.65 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -1085,7 +1085,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17630"
+		(property "LCSC" "C17513"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)

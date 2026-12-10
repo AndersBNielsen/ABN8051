@@ -23,11 +23,10 @@ JP4,SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm,1,RAM1 select,
 JP5,SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm,1,LED enable,
 JP6,SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm,1,CD to T0,
 "R1, R2",0805,2,5k1,C27834
-R10,0805,1,330R,C17630
+"R10, R4, R5, R6, R7, R8, R9",0805,7,1k,C17513
 "R11, R12, R13",0805,3,47k,C17713
 R14,0805,1,47k,
 R3,0805,1,10k,C17414
-"R4, R5, R6, R7, R8, R9",0805,6,1k,C17513
 SW1,SW_Slide-03_Wuerth-WS-SLTV_10x2.5x6.4_P2.54mm,1,POWER,
 SW2,SW_SPST_TL3342_or_3x6mm,1,RESET,C318884
 SW3,SW_SPST_TL3342_or_3x6mm,1,INT0,C318884

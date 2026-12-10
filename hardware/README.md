@@ -30,7 +30,7 @@ Solder jumpers JP2–JP6 are on the **bottom**, each labelled next to its pads. 
 - **DM3CS-SF footprint** (`ABN8051.pretty`) was drawn from Hirose drawing EDC3-327223-03. Pin order and the detect/shell pad assignment were read from that drawing; print 1:1 and check against a real holder.
 - **KF33 inhibit** (pin 5) is tied to GND on the assumption that low = on. ST's datasheet text does not state the polarity outright.
 - **SW1** uses a generic 2.54 mm-pitch slide switch footprint (centre pin common). Fit any ≥ 300 mA part, or a wire link between pins 1 and 2.
-- **P1.4–P1.7 are driven/loaded by the SD interface** (U10 drives P1.7 through 330 Ω), so on J3 they are monitor points rather than free GPIO.
+- **P1.4–P1.7 are driven/loaded by the SD interface** (U10 drives P1.7 through 1 kΩ), so on J3 they are monitor points rather than free GPIO.
 - 22 pF is used on both crystals to keep one BOM line; the MA-406 is specified for 10 pF load, so 12–15 pF would be closer.
 - U6 is listed as 74LS00 because that is what iMania stocks; 74HCT00 also works.
 - LCSC numbers are in the `LCSC` field, iMania product ids in the `iMania` field (`ABN8051-BOM.csv`). On the DIP parts the LCSC number is the **socket** (as in the 65uino project), since the chips come from iMania stock.
