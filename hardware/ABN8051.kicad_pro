@@ -70,7 +70,12 @@
         }
       },
       "diff_pair_dimensions": [],
-      "drc_exclusions": [],
+      "drc_exclusions": [
+        [
+          "hole_clearance|119050000|66445000|7522f7d6-36e6-4da9-a7cc-6b8e086af393|58dbfdbf-5f7e-4789-86bb-e515c97cbe2b",
+          ""
+        ]
+      ],
       "meta": {
         "version": 2
       },
