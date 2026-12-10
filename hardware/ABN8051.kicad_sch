@@ -29652,6 +29652,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C146581"
+			(at 170.18 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "0514a4e6-5b30-5be4-ad30-643122b4c0a3")
 		)
